@@ -629,6 +629,14 @@ export interface ScorecardPage extends PageHead {
   document: Written<{ heading: string; items: Problem[] }>;
 }
 
+/** /scorecard/print: the scorecard's seven numbers on two A4 pages, to print or save as a PDF. */
+export interface ScorecardPrintPage extends PageHead {
+  /** The labels of the two write-in boxes under each number. */
+  writeIn: { thisWeek: string; note: string };
+  /** The screen-only button that opens the browser's print dialog. */
+  print: string;
+}
+
 export interface LegalPage extends PageHead {
   /** The text is the pre-rebuild page's (app/(legacy)/privacy and /terms), ported by the page builder. */
   source: string;

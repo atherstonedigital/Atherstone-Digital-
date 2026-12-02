@@ -62,6 +62,18 @@ export function resultsCards(): CaseStudyCardData[] {
 }
 
 /**
+ * The Results filter needs at least this many case studies (Dan, 2 Dec 2026): below it the filter hides almost nothing,
+ * so the index lists every case study with no filter, and the case study pages' tags stop linking into filtered views.
+ * It comes back by itself when the sixth case study is added to resultsIndexPage.order.
+ */
+export const FILTER_MIN_CASE_STUDIES = 6;
+
+/** Whether the Results index shows its filter (and the case study tags link into filtered views). */
+export function resultsFilterIsOn(): boolean {
+  return resultsIndexPage.order.length >= FILTER_MIN_CASE_STUDIES;
+}
+
+/**
  * The filter options: only values at least one case study carries, so no choice leads to an empty list. Sectors in the
  * order the index first lists them; problems in the plan's order (catalogue, feeds, tracking, paid, email, build), so
  * Email and Build appear as soon as a case study is tagged with them.

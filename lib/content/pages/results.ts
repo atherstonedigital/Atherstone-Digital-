@@ -217,7 +217,9 @@ export const resultsIndexPage: ResultsIndexPage = {
   // furniture"). "Results" stays the page's label in the nav, the breadcrumbs and the offer pages' case-study block.
   h1: 'Case studies from furniture and interiors retailers',
   label: 'Results',
-  intro: stub('The plan gives the index a job (proof, filterable by sector and by problem) but no copy.'),
+  // Dan's copy, verbatim (2 Dec 2026).
+  intro:
+    'Five pieces of work, each written the same way: what was wrong, what I did, what changed. The figures come from each client’s own Shopify and ad accounts, and they are only shown where the client has cleared them.',
   // Sector and Problem are the Phase 2 tag labels (components/site/CaseStudyHeader.tsx); problem values are problemTags.
   filters: { sector: 'Sector', problem: 'Problem', all: 'All' },
   order: caseStudySlugs,

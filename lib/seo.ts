@@ -11,7 +11,14 @@ import type { Metadata } from 'next';
 
 import { aboutPage } from '@/lib/content/pages/about';
 import { agencyOrInHousePage } from '@/lib/content/pages/agency-or-in-house';
-import { contactPage, privacyPage, scorecardPage, termsPage, thankYouPage } from '@/lib/content/pages/contact';
+import {
+  contactPage,
+  privacyPage,
+  scorecardPage,
+  scorecardPrintPage,
+  termsPage,
+  thankYouPage,
+} from '@/lib/content/pages/contact';
 import { clusterLabel, getInsightPost, insightPosts, insightsIndexPage } from '@/lib/content/pages/insights';
 import { buildsPage, ecommerceDirectorPage, offerPages, storeHealthCheckPage } from '@/lib/content/pages/offers';
 import { caseStudyPages, resultsIndexPage } from '@/lib/content/pages/results';
@@ -122,12 +129,14 @@ export const staticRoutes = {
     generated('pages', 'contact', { eyebrow: 'Contact', headline: contactPage.h1 }),
   ),
   '/contact/thank-you': route('/contact/thank-you', thankYouPage, homeImage, false),
+  // Indexable since Dan wrote the seven numbers (2 Dec 2026): it was noindex only while its document was a stub.
   '/scorecard': route(
     '/scorecard',
     scorecardPage,
     generated('pages', 'scorecard', { eyebrow: 'Scorecard', headline: scorecardPage.h1 }),
-    false,
   ),
+  // The two-page print of the scorecard: noindex, so it never competes with /scorecard, and not in the sitemap.
+  '/scorecard/print': route('/scorecard/print', scorecardPrintPage, homeImage, false),
   '/privacy': route('/privacy', privacyPage, homeImage),
   '/terms': route('/terms', termsPage, homeImage),
 } satisfies Record<string, SeoRoute>;

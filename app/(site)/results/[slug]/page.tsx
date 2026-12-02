@@ -20,7 +20,7 @@ import { photos } from '@/lib/images';
 import { buildMetadata, caseStudyRoute, crumbs } from '@/lib/seo';
 import { cn } from '@/lib/utils';
 
-import { filteredResultsHref, sectorValue } from '../_cards';
+import { filteredResultsHref, resultsFilterIsOn, sectorValue } from '../_cards';
 
 // /results/[client] (plan, Results: the case study template, one page per client), in the plan's eight parts:
 //   1 the headline number and one-line summary, 2 the business: the CaseStudyHeader (H1, business line, StatBlock,
@@ -142,16 +142,21 @@ export default function CaseStudyPage({ params }: Params) {
   const businessApart = !caseStudy.stat;
   const headerLine = businessApart ? summary : business;
 
-  // The tags link to the sector page where there is one, else to the Results index filtered by the tag.
+  // The tags link to the sector page where there is one, else to the Results index filtered by the tag. While the index
+  // has no filter (fewer than six case studies, ../_cards.ts), a filtered link would land on the unfiltered list, so
+  // those tags are plain text.
+  const filterOn = resultsFilterIsOn();
   const sectorTag: CaseStudyTag = {
     label: caseStudy.sector.label,
     href: caseStudy.sector.slug
       ? sectors.sectors.find((item) => item.slug === caseStudy.sector.slug)?.href
-      : filteredResultsHref({ sector: sectorValue(caseStudy.sector) }),
+      : filterOn
+        ? filteredResultsHref({ sector: sectorValue(caseStudy.sector) })
+        : undefined,
   };
   const problemTagLinks: CaseStudyTag[] = caseStudy.problems.map((problem) => ({
     label: problemTags[problem],
-    href: filteredResultsHref({ problem }),
+    href: filterOn ? filteredResultsHref({ problem }) : undefined,
   }));
 
   const { offer, sector, articles } = partEight(page);

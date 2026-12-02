@@ -10,9 +10,9 @@ import { buildMetadata } from '@/lib/seo';
 
 // /scorecard (plan, sitemap: "Lead magnet landing page", term "showroom retailer online scorecard"; Homepage 10 for the
 // copy). The H1 and intro are the homepage lead magnet's heading and description (lib/content/pages/contact.ts), the
-// form is the LeadMagnet, labelled by the H1, and the document's seven numbers follow once they are written. The plan
-// gives no title tag: lib/content/pages/contact.ts holds the title tag, approved by Dan on 12 Nov 2026. The scorecard itself is not written (plan, open
-// decisions), so its section shows STUB_LABEL and the page is noindex until it is (lib/seo.ts).
+// form is the LeadMagnet, labelled by the H1, and the seven numbers are Dan's (2 Dec 2026), the same text the
+// two-page print at /scorecard/print sets. The plan gives no title tag: lib/content/pages/contact.ts holds the title
+// tag, approved by Dan on 12 Nov 2026. The page is indexable now the document is written (lib/seo.ts).
 //
 // Layout: one screen. From 900px the H1, intro and form take columns 1 to 6 and the seven numbers 7 to 12, their tops
 // level; below 900px the heading and intro, the form, then the seven numbers. The closing band follows.
@@ -53,9 +53,18 @@ export default function ScorecardPage() {
             />
             {contents ? (
               <ol className="grid grid-cols-1">
-                {contents.items.map((item) => (
-                  <li key={item.title} className="body max-w-measure border-b border-rule py-space-3">
-                    <span className="font-semibold">{item.title}</span> {item.body}
+                {contents.items.map((item, index) => (
+                  <li
+                    key={item.title}
+                    className="body grid max-w-measure grid-cols-[2ch_1fr] gap-x-space-3 border-b border-rule py-space-3"
+                  >
+                    {/* The ordered list gives the order to screen readers; the numeral is for the eye. */}
+                    <span aria-hidden="true" className="tabular-nums text-ink-muted">
+                      {index + 1}
+                    </span>
+                    <span>
+                      <span className="font-semibold">{item.title}</span> {item.body}
+                    </span>
                   </li>
                 ))}
               </ol>

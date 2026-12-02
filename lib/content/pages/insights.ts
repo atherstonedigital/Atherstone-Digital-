@@ -8,7 +8,6 @@
 
 import { archivePosts } from '../insights-archive';
 import { insights } from '../site';
-import { stub } from '../stub';
 import type { ArchivePost, Article, InsightCluster, InsightClusterId, InsightsIndexPage } from '../types';
 
 /** The plan's clusters, in its order, then Archive. */
@@ -29,7 +28,9 @@ export const insightsIndexPage: InsightsIndexPage = {
       'Articles for furniture and interiors retailers on catalogues and feeds, paid media for considered purchases, email and samples, tracking, and the showroom.',
   },
   h1: insights.heading,
-  intro: stub('The plan gives the index its grouping (by cluster, not by date) and no copy.'),
+  // Dan's copy, verbatim (2 Dec 2026).
+  intro:
+    'Written from live accounts, not from theory. Most of it answers what showroom retailers ask me first: why the catalogue is a mess, why the ads don’t pay, and what to look at on a Monday.',
   clusters: insightClusters,
 };
 

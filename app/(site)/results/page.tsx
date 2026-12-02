@@ -7,16 +7,17 @@ import { resultsIndexPage as page } from '@/lib/content/pages/results';
 import { isStub, STUB_LABEL } from '@/lib/content/stub';
 import { buildMetadata, crumbs } from '@/lib/seo';
 
-import { FILTER_PARAMS, filterOptions, resultsCards } from './_cards';
+import { CaseStudyCard } from './_card';
+import { FILTER_PARAMS, filterOptions, resultsCards, resultsFilterIsOn } from './_cards';
 import { ResultsFilter, type ResultsFilterLabels } from './_filter';
 
 // /results (plan, Results: "The Results index is the second most important page on the site... Filterable by sector
 // and by problem"). One section: the breadcrumb trail (BreadcrumbList, plan Structured data), the H1 and intro from
-// lib/content/pages/results.ts, then every case study as a linked card under the two filters, which run in the browser
-// (./_filter.tsx). The closing band follows.
+// lib/content/pages/results.ts, then every case study as a linked card. The two filters (./_filter.tsx, run in the
+// browser) show only from six case studies (./_cards.ts, FILTER_MIN_CASE_STUDIES; Dan, 2 Dec 2026); with fewer, the
+// cards are a plain list in the same grid. The closing band follows.
 //
-// The intro is a stub until the plan writes it, so the page shows STUB_LABEL there (Phase 3 decision 4). The cards carry
-// only the figures the public repo rule allows; each case study page is noindex until it is written.
+// The cards carry only the figures the public repo rule allows; each case study page is noindex until it is written.
 
 export const metadata = buildMetadata('/results');
 
@@ -49,7 +50,18 @@ export default function ResultsPage() {
           </h1>
           <p className="body-lg max-w-measure-lg">{intro}</p>
         </header>
-        <ResultsFilter cards={cards} sectors={sectors} problems={problems} labels={filterLabels} params={FILTER_PARAMS} />
+        {resultsFilterIsOn() ? (
+          <ResultsFilter cards={cards} sectors={sectors} problems={problems} labels={filterLabels} params={FILTER_PARAMS} />
+        ) : (
+          // The filter's own card grid, without the filter (./_filter.tsx renders the same list under it).
+          <ul className="grid grid-cols-1 gap-space-6 min-[720px]:grid-cols-2 min-[720px]:gap-x-space-6">
+            {cards.map((card) => (
+              <li key={card.slug} className="grid">
+                <CaseStudyCard card={card} />
+              </li>
+            ))}
+          </ul>
+        )}
       </Screen>
 
       <CTABand />

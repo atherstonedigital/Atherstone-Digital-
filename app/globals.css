@@ -183,3 +183,50 @@ body {
     );
   }
 }
+
+/* ------------------------------------------------------------------ the scorecard print (/scorecard/print) */
+/* Two A4 sheets (app/scorecard/print/page.tsx). On a wide screen they sit on paper-raised, each a 210 by 297mm sheet
+   with a rule border; printed, each is exactly one page, its own padding as the margin. The named page keeps the A4
+   size and zero margin off every other route's printing. Below 840px wide the sheets become the screen's width and
+   run to their content's height, so nothing scrolls sideways on a phone. */
+@page scorecard {
+  size: A4;
+  margin: 0;
+}
+
+.scorecard-sheet {
+  page: scorecard;
+  width: 210mm;
+  height: 297mm;
+  padding: 16mm 18mm;
+  box-sizing: border-box;
+  overflow: hidden;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+@media screen and (max-width: 839px) {
+  .scorecard-sheet {
+    width: 100%;
+    height: auto;
+    padding: var(--space-8) var(--gutter);
+  }
+}
+
+@media print {
+  .scorecard-screen {
+    background: none !important;
+    padding: 0 !important;
+  }
+  .scorecard-sheet {
+    margin: 0 !important;
+    border: 0 !important;
+    break-after: page;
+  }
+  .scorecard-sheet:last-child {
+    break-after: auto;
+  }
+  .scorecard-screen-only {
+    display: none !important;
+  }
+}

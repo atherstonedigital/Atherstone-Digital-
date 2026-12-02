@@ -9,8 +9,7 @@
 // /privacy and /terms, the Calendly block's title, and the H1s of /contact/thank-you, /privacy and /terms.
 
 import { contact, contactSection, leadMagnet } from '../site';
-import { stub } from '../stub';
-import type { ContactPage, LegalPage, ScorecardPage, ThankYouPage } from '../types';
+import type { ContactPage, LegalPage, ScorecardPage, ScorecardPrintPage, ThankYouPage } from '../types';
 
 export const contactPage: ContactPage = {
   meta: {
@@ -51,9 +50,60 @@ export const scorecardPage: ScorecardPage = {
   },
   h1: leadMagnet.heading,
   intro: leadMagnet.description,
-  document: stub(
-    'The seven numbers and what each says about the website. Not written yet: the plan’s open decision is to write it before launch, or launch the form with a two-week delivery promise.',
-  ),
+  // Dan's copy, verbatim (2 Dec 2026). Each number is split at its first full stop: the first sentence is the line in
+  // bold, the rest follows it, so the two read back as Dan wrote them. /scorecard and /scorecard/print both render it.
+  document: {
+    heading: 'The seven numbers',
+    items: [
+      {
+        title: 'Online revenue against the same week last year.',
+        body: 'Not last week. Furniture is seasonal, and week on week tells you nothing.',
+      },
+      {
+        title: 'Conversion rate, sessions to orders.',
+        body: 'If it moves and traffic didn’t, something on the site changed.',
+      },
+      {
+        title: 'Enquiries that started online: calls, forms, appointment requests and directions clicks.',
+        body: 'This is the showroom’s share of the website’s work.',
+      },
+      {
+        title: 'Blended return on ad spend.',
+        body: 'Total online revenue divided by total ad spend, not the figure each platform reports about itself.',
+      },
+      {
+        title: 'Products disapproved or limited in Google Merchant Center.',
+        body: 'Every one is a product you are paying to stock and not showing.',
+      },
+      {
+        title: 'Email’s share of online revenue.',
+        body: 'Under a fifth usually means the flows are missing, not that customers don’t read email.',
+      },
+      {
+        title: 'Sample and swatch requests, and how many became orders.',
+        body: 'For a considered purchase this is the earliest sign of next month.',
+      },
+    ],
+  },
+};
+
+/**
+ * /scorecard/print (Dan, 2 Dec 2026: "build a print-styled two-page route at /scorecard/print from the seven numbers").
+ * The H1, intro and the seven numbers are scorecardPage's, so the two never drift apart. Drafts for Dan to approve:
+ * the title tag, the meta description, the two write-in labels and the print button's label. noindex (lib/seo.ts).
+ */
+export const scorecardPrintPage: ScorecardPrintPage = {
+  meta: {
+    // Draft.
+    title: 'The Showroom Retailer’s Online Scorecard, to print | Atherstone Digital',
+    // Draft.
+    description: 'The seven numbers to check every Monday morning, set out on two A4 pages to print or save as a PDF.',
+  },
+  h1: leadMagnet.heading,
+  // Drafts: the two boxes under each number, for this week's figure and a line on what it means.
+  writeIn: { thisWeek: 'This week', note: 'What it says' },
+  // Draft.
+  print: 'Print or save as PDF',
 };
 
 export const privacyPage: LegalPage = {

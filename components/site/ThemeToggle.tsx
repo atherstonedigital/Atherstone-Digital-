@@ -39,7 +39,7 @@ export function ThemeToggle({ className }: { className?: string }) {
         // The press, as the Button's link form: 0.97 over 120ms on cubic-bezier(0.23, 1, 0.32, 1) on pointer-down
         // (Phase 3, item 7 of Dan's brief, 2 Dec 2026), so a tap answers on touch, where there is no hover. No scale
         // under reduced motion; the brass-600 underline still shows the press.
-        '[transition:text-decoration-color_var(--duration-colour)_ease-out,transform_var(--motion-press-duration)_var(--motion-ease-out)]',
+        '[transition:text-decoration-color_var(--duration-colour)_var(--motion-ease-out),transform_var(--motion-press-duration)_var(--motion-ease-out)]',
         'motion-safe:active:scale-[0.97] motion-reduce:transition-none [-webkit-tap-highlight-color:transparent]',
         className,
       )}

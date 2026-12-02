@@ -42,7 +42,7 @@ const LEAVES_SITE = '(leaves this site)';
 const footerLinkStyle = cn(
   'inline-flex min-h-touch-target items-center gap-space-2 text-ink',
   'underline decoration-transparent decoration-1 underline-offset-[3px]',
-  'transition-[text-decoration-color] duration-colour ease-out hover:decoration-brass-600 active:decoration-brass-600 motion-reduce:transition-none',
+  'transition-[text-decoration-color] duration-colour ease-[var(--motion-ease-out)] hover:decoration-brass-600 active:decoration-brass-600 motion-reduce:transition-none',
 );
 
 /** The space between link rows: 8px, none from 1200px with a mouse, where the 44px rows stand edge to edge. */

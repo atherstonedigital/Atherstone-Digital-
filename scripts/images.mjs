@@ -203,14 +203,24 @@ function cropFor({ width, height }, [rw, rh], focus) {
   };
 }
 
-/** The rendition widths for a crop: the targets, capped at the crop's width, each more than 10% wider than the last. */
+/**
+ * The rendition widths for a crop: the targets, capped at the crop's width, each more than 10% wider than the last.
+ * When a target was capped, the crop's own full width ships too if it is more than 5% wider than the last rendition,
+ * even inside the 10% step, so a narrow crop never throws its widest pixels away (Phase 3 review, item 9: the Saverys
+ * 4:5 crop is 864px wide and shipped only at 800, 1.65x at 1440 where 864 gives 1.78x). A crop a few pixels past the
+ * last rendition (the 3:2 fabric library, 1620 against 1600) gains nothing visible and gets no extra file.
+ */
 function renditionWidths(cropWidth, targets = WIDTHS) {
   const widths = [];
+  let capped = false;
   for (const target of targets) {
     const width = Math.min(target, cropWidth);
+    if (target > cropWidth) capped = true;
     const last = widths[widths.length - 1];
     if (last === undefined || width > last * 1.1) widths.push(width);
   }
+  const last = widths[widths.length - 1];
+  if (capped && cropWidth > last * 1.05) widths.push(cropWidth);
   return widths;
 }
 

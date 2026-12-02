@@ -116,9 +116,18 @@ export function Screen({
  * type the copy will take, so the gap is plain to see and the page never ships placeholder prose. data-stub lets a
  * review script count them.
  */
-export function Stub({ size = 'body', className }: { size?: 'body' | 'body-lg'; className?: string }) {
+export function Stub({
+  size = 'body',
+  className,
+  ...props
+}: { size?: 'body' | 'body-lg' } & Omit<React.HTMLAttributes<HTMLParagraphElement>, 'children'>) {
+  // Extra attributes pass through, so a stub that stands where revealed copy would stand takes its data-reveal.
   return (
-    <p data-stub="" className={cn(size === 'body-lg' ? 'body-lg max-w-measure-lg' : 'body max-w-measure', className)}>
+    <p
+      data-stub=""
+      className={cn(size === 'body-lg' ? 'body-lg max-w-measure-lg' : 'body max-w-measure', className)}
+      {...props}
+    >
       {STUB_LABEL}
     </p>
   );
@@ -129,7 +138,7 @@ export function StubSection({ heading, headingId, id }: { heading: string; headi
   return (
     <section aria-labelledby={headingId} id={id} className="min-w-0">
       <SectionHeading heading={heading} headingId={headingId} />
-      <Stub />
+      <Stub data-reveal="" />
     </section>
   );
 }

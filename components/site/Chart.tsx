@@ -648,19 +648,23 @@ export function Chart(props: ChartProps) {
     if (props.orientation === 'horizontal') {
       plot = <HorizontalBars props={props} ids={ids} />;
     } else if (props.plotHeightLg) {
-      // Two drawings, one per height; the hidden one is display: none, so only one is ever read or laid out.
+      // Two drawings, one per height. The one not shown is visibility: hidden and absolute over the top of the other,
+      // never display: none: it is out of the accessibility tree, takes no pointer and no space, and its bars still run
+      // their one entrance at load. A CSS animation restarts when its element comes back from display: none, so with
+      // display: none a window resized or turned across 1024px would grow the bars again (Phase 3: everything runs
+      // once).
       plot = (
-        <>
-          <div className="min-w-0 min-[1024px]:hidden">
+        <div className="relative min-w-0">
+          <div className="min-w-0 min-[1024px]:invisible min-[1024px]:absolute min-[1024px]:inset-x-0 min-[1024px]:top-0">
             <VerticalBars props={props} ids={ids} />
           </div>
-          <div className="hidden min-w-0 min-[1024px]:block">
+          <div className="invisible absolute inset-x-0 top-0 min-w-0 min-[1024px]:visible min-[1024px]:static">
             <VerticalBars
               props={{ ...props, plotHeight: props.plotHeightLg }}
               ids={{ title: `${ids.title}-lg`, desc: `${ids.desc}-lg` }}
             />
           </div>
-        </>
+        </div>
       );
     } else {
       plot = <VerticalBars props={props} ids={ids} />;

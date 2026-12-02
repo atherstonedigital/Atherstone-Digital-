@@ -130,7 +130,7 @@ export function InsightCards({
                   'heading-2 text-ink',
                   stack && 'min-[480px]:col-start-2',
                   // The hover answer (Phase 2.7, step 8): the title from ink to green-700, 150ms, nothing moves.
-                  'transition-colors duration-colour ease-out group-hover/insight:text-green-700',
+                  'transition-[color] duration-colour ease-[var(--motion-ease-out)] group-hover/insight:text-green-700',
                 )}
               >
                 {article.title}

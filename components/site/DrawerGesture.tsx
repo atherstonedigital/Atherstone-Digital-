@@ -8,7 +8,7 @@ import { InertiaPlugin } from 'gsap/InertiaPlugin';
 import { useGSAP } from '@gsap/react';
 
 import { SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
-import { durationMs, easing } from '@/lib/design/tokens';
+import { durationMs } from '@/lib/design/tokens';
 import { cn } from '@/lib/utils';
 
 // The mobile nav drawer's motion, one of the two jobs the brand gives GSAP (brand book, Building it; Phase 2.4 step 12:
@@ -20,10 +20,12 @@ import { cn } from '@/lib/utils';
 // the direction of travel; a slow one goes to the state nearest the point the release projects to. Only x, a
 // transform, is animated.
 //
-// A tap on the toggle, the close button, Escape, a press outside or a link opens or closes it on the drawer token
-// (duration-drawer, ease-drawer: 320ms, no overshoot), the critically damped spring apple-design asks of motion that
-// no gesture threw. Under reduced motion every open, close and release is instant; the drag itself still follows the
-// finger, because that is direct manipulation, not animation.
+// A tap on the toggle, the close button, Escape, a press outside or a link opens or closes it over the drawer token's
+// 320ms (duration-drawer) on Phase 3's one curve, cubic-bezier(0.23, 1, 0.32, 1) (Dan's brief, 2 Dec 2026; it
+// replaced ease-drawer), which never overshoots. The release spring above is the one exception to that curve: it is
+// not an authored ease but the finger's own speed carried on, so it starts where the finger left off. Under reduced
+// motion every open, close and release is instant; the drag itself still follows the finger, because that is direct
+// manipulation, not animation.
 //
 // State and motion are kept apart, as the brand book's States rule asks: the open state is set at once by whatever
 // closes or opens the drawer, and the motion runs from wherever the panel is on screen. A press on a moving panel stops
@@ -64,11 +66,22 @@ const EXIT_GRACE_MS = 150;
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 const FULL_MOTION = '(prefers-reduced-motion: no-preference)';
 
+/** Dan's Phase 3 curve, cubic-bezier(0.23, 1, 0.32, 1), if --motion-ease-out cannot be read from app/globals.css. */
+const MOTION_EASE_OUT_FALLBACK = '0.23,1,0.32,1';
+
 let drawerEase: gsap.EaseFunction | undefined;
 
-/** The ease-drawer token as a GSAP ease, built once. It settles without overshoot. */
+/**
+ * The settle that no gesture started, as a GSAP ease, built once: Phase 3's one curve (Dan's brief, 2 Dec 2026: every
+ * motion on cubic-bezier(0.23, 1, 0.32, 1)), read from --motion-ease-out so the CSS and the drawer share one source. It
+ * replaced the ease-drawer token's cubic-bezier(0.2, 0.8, 0.2, 1). It settles without overshoot.
+ */
 function getDrawerEase(): gsap.EaseFunction {
-  drawerEase ??= CustomEase.create('drawer', easing.drawer.replace(/cubic-bezier\(|\)|\s/g, '')) as gsap.EaseFunction;
+  if (!drawerEase) {
+    const css = getComputedStyle(document.documentElement).getPropertyValue('--motion-ease-out');
+    const points = /cubic-bezier\(([^)]+)\)/.exec(css)?.[1]?.replace(/\s/g, '') ?? MOTION_EASE_OUT_FALLBACK;
+    drawerEase = CustomEase.create('motionEaseOut', points) as gsap.EaseFunction;
+  }
   return drawerEase;
 }
 

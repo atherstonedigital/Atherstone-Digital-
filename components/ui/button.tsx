@@ -27,7 +27,7 @@ const buttonVariants = cva(
     'button inline-flex cursor-pointer items-center justify-center gap-space-2 whitespace-nowrap border border-transparent no-underline',
     // Colour and border answer in 150ms; the press answers in 120ms (Phase 3, item 7). Transform and colour only,
     // never layout.
-    '[transition:background-color_var(--duration-colour)_ease-out,border-color_var(--duration-colour)_ease-out,transform_var(--motion-press-duration)_var(--motion-ease-out)]',
+    '[transition:background-color_var(--duration-colour)_var(--motion-ease-out),border-color_var(--duration-colour)_var(--motion-ease-out),transform_var(--motion-press-duration)_var(--motion-ease-out)]',
     'motion-safe:active:scale-[0.97]',
     // The brand focus ring, set here as well as globally so the button keeps it wherever it is placed.
     'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
@@ -55,7 +55,7 @@ const buttonVariants = cva(
         // step 8). The text colour never changes.
         link: [
           'border-0 bg-transparent font-medium text-green-700 underline decoration-1 underline-offset-[3px] hover:decoration-brass-600 active:decoration-brass-600',
-          '[transition:text-decoration-color_var(--duration-colour)_ease-out,transform_var(--motion-press-duration)_var(--motion-ease-out)]',
+          '[transition:text-decoration-color_var(--duration-colour)_var(--motion-ease-out),transform_var(--motion-press-duration)_var(--motion-ease-out)]',
           'disabled:decoration-current aria-disabled:decoration-current',
         ],
       },

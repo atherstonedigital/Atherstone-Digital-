@@ -112,9 +112,16 @@ export default function StoreHealthCheckPage() {
           <TextBlock section={page.deliverables} headingId="deliverables-heading" id="what-you-get" className="min-[900px]:col-span-5" />
           <section aria-labelledby="pricing-heading" id="pricing" className="min-w-0 min-[900px]:col-span-7">
             <SectionHeading heading={page.pricing.heading} headingId="pricing-heading" />
-            <p className="body mb-space-4 max-w-measure">{page.pricing.intro}</p>
-            <TierTable tiers={page.pricing.tiers} table={page.pricing.table} />
-            <p className="body mt-space-4 max-w-measure">{page.pricing.note}</p>
+            {/* Below the fold, the intro, the table and the note rise into place in turn (Phase 3, item 3). */}
+            <p data-reveal="" className="body mb-space-4 max-w-measure">
+              {page.pricing.intro}
+            </p>
+            <div data-reveal="">
+              <TierTable tiers={page.pricing.tiers} table={page.pricing.table} />
+            </div>
+            <p data-reveal="" className="body mt-space-4 max-w-measure">
+              {page.pricing.note}
+            </p>
           </section>
         </div>
         <FAQ content={page.faq} headingId="faq-heading" id="faq" />

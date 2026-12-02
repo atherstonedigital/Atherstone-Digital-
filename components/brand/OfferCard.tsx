@@ -18,10 +18,11 @@ import { cn } from '@/lib/utils';
 // Phase 3, item 6 (Dan's brief, 2 Dec 2026, approved over Phase 2.7's "nothing moves on hover"): "Read more" ends in the
 // forward link's arrow (lucide ArrowRight, 20px, stroke 1.5, as ForwardLink sets it; the Icons README names "Read more"
 // as a forward link), and on hover the arrow moves 2px right over 150ms. The hover answer only runs where hover is real,
-// inside @media (hover: hover) and (pointer: fine), so a tap never leaves it stuck. On press the whole card scales to
+// inside @media (hover: hover) and (pointer: fine), so a tap never leaves it stuck; the border and the underline are
+// gated the same way (components/brand/LinkedCard.tsx and the link below). On press the whole card scales to
 // 0.99 over 120ms and returns on release (:active, which the card takes while its stretched link is pressed), the same
 // cancellable transition as the buttons' 0.97. Both on cubic-bezier(0.23, 1, 0.32, 1), transform only, and only under
-// prefers-reduced-motion: no-preference; the border and underline changes stay for everyone.
+// prefers-reduced-motion: no-preference; the border and underline colour changes stay under reduced motion.
 
 export type OfferCardContent = Pick<
   Offer,
@@ -62,7 +63,7 @@ export function OfferCard({ offer, headingLevel: Heading = 'h3', as: Tag = 'div'
         linkedCardHover,
         // The press (Phase 3, item 6): 0.99 over 120ms beside the border's 150ms. After linkedCardHover, so this
         // transition list replaces its border-only one; none under reduced motion.
-        '[transition:border-color_var(--duration-colour)_ease-out,transform_var(--motion-press-duration)_var(--motion-ease-out)]',
+        '[transition:border-color_var(--duration-colour)_var(--motion-ease-out),transform_var(--motion-press-duration)_var(--motion-ease-out)]',
         'motion-safe:active:scale-[0.99] motion-reduce:transition-none',
         // The highlight: brass-300 fill and border; the text stays ink. Hover still takes the border to rule-strong.
         highlight && 'border-brass-300 bg-brass-300',
@@ -79,8 +80,11 @@ export function OfferCard({ offer, headingLevel: Heading = 'h3', as: Tag = 'div'
         className={cn(
           textLinkVariants({ tone: highlight ? 'highlight' : 'default' }),
           // A 44px row of its own (WCAG 2.5.8, brand book: touch targets), and stretched over the card by ::after, so
-          // the card is one target; the underline turns brass-600 on card hover.
-          'inline-flex min-h-touch-target items-center gap-space-1 self-start after:absolute after:inset-0 group-hover:decoration-brass-600',
+          // the card is one target. The underline turns brass-600 on card hover only where hover is real (Phase 3,
+          // item 6): hover:decoration-current takes the place of the text link's own ungated hover (the stretched link
+          // is hovered wherever the card is), and the press still turns it brass-600 on any device.
+          'inline-flex min-h-touch-target items-center gap-space-1 self-start after:absolute after:inset-0',
+          'hover:decoration-current [@media(hover:hover)_and_(pointer:fine)]:group-hover:decoration-brass-600',
         )}
       >
         {readMore}

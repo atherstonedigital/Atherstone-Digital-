@@ -67,7 +67,7 @@ LinkButton.displayName = 'LinkButton';
 export const textLinkVariants = cva(
   [
     'cursor-pointer font-medium underline decoration-1 underline-offset-[3px] hover:decoration-brass-600 active:decoration-brass-600',
-    '[transition:text-decoration-color_var(--duration-colour)_ease-out] motion-reduce:transition-none',
+    '[transition:text-decoration-color_var(--duration-colour)_var(--motion-ease-out)] motion-reduce:transition-none',
   ],
   {
     variants: {

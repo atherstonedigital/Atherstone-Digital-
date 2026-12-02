@@ -132,7 +132,8 @@ export function Paragraphs({
   /** Rise into place on entering the viewport (Phase 3, item 3). Off inside a block that reveals whole. */
   reveal?: boolean;
 }) {
-  if (isStub(paragraphs)) return <Stub />;
+  // The stub stands where the copy would, so it reveals as the copy would.
+  if (isStub(paragraphs)) return <Stub data-reveal={reveal ? '' : undefined} />;
   return (
     <div data-reveal={reveal ? '' : undefined} className="space-y-space-4">
       {paragraphs.map((paragraph) => (
@@ -191,7 +192,7 @@ export function ListBlock({ section, headingId, id, eyebrow }: BlockProps & { se
           {intro}
         </p>
       ) : null}
-      {isStub(items) ? <Stub /> : <DashList items={items} />}
+      {isStub(items) ? <Stub data-reveal="" /> : <DashList items={items} />}
     </section>
   );
 }
@@ -280,7 +281,7 @@ export function FaqBlock({ faq, headingId, id }: FaqBlockProps) {
     return (
       <section aria-labelledby={headingId} id={id} className="min-w-0">
         <SectionHeading eyebrow={eyebrow} heading={heading} headingId={headingId} />
-        <Stub />
+        <Stub data-reveal="" />
       </section>
     );
   }

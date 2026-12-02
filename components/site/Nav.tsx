@@ -211,7 +211,7 @@ const drawerLinkStyle = cn(
   // every link's (Phase 2.7, step 8, and its review).
   'active:decoration-brass-600',
   'underline decoration-transparent decoration-1 underline-offset-[3px]',
-  'transition-[text-decoration-color] duration-colour ease-out hover:decoration-brass-600 motion-reduce:transition-none',
+  'transition-[text-decoration-color] duration-colour ease-[var(--motion-ease-out)] hover:decoration-brass-600 motion-reduce:transition-none',
   'aria-[current=page]:decoration-brass-600 aria-[current=page]:decoration-2',
 );
 

@@ -142,7 +142,7 @@ export function ProofBlock({
     <section aria-labelledby={headingId} id={id} className="min-w-0">
       <SectionHeading heading={heading} headingId={headingId} />
       {list === null ? (
-        <Stub />
+        <Stub data-reveal="" />
       ) : beside ? (
         // The list is one grid item, so its single card stretches to the photograph's height.
         <div className="grid grid-cols-1 gap-space-6 min-[720px]:grid-cols-12">
@@ -181,7 +181,7 @@ export function ArticlesBlock({
     return (
       <section aria-labelledby={headingId} id={id} className="min-w-0">
         <SectionHeading heading={heading} headingId={headingId} />
-        <Stub />
+        <Stub data-reveal="" />
       </section>
     );
   }

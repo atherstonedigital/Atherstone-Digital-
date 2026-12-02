@@ -167,22 +167,11 @@ body {
   cursor: pointer;
 }
 
-/* The spring on accordions (brand book, Motion: "300 to 350ms spring on drawers and accordions"; Phase 2.4 step 14:
-   300ms). A critically damped spring, x(t) = 1 - (1 + wt) e^(-wt) with w = 9.23 so it has settled at the end, sampled
-   at 21 points as a linear() curve: it leaves from rest and comes to rest without passing its mark. A browser without
-   linear() falls back to the drawer token's curve, which also never overshoots. Not a generated token: it is the
-   accordion's motion, defined once for components/ui/accordion.tsx. */
+/* The accordion's 300ms (brand book, Motion: "300 to 350ms on drawers and accordions"; Phase 2.4 step 14). Its curve is
+   Phase 3's --motion-ease-out below (Dan's brief: one easing), which replaced the linear() spring Phase 2.4 drew here.
+   Not a generated token: it is the accordion's motion, used once in components/ui/accordion.tsx. */
 :root {
   --motion-spring-duration: 300ms;
-  --motion-spring: var(--ease-drawer);
-}
-@supports (transition-timing-function: linear(0, 1)) {
-  :root {
-    --motion-spring: linear(
-      0, 0.079, 0.236, 0.403, 0.551, 0.672, 0.765, 0.834, 0.884, 0.92, 0.945, 0.963, 0.975, 0.984, 0.989, 0.993,
-      0.996, 0.998, 0.999, 0.999, 1
-    );
-  }
 }
 
 /* ------------------------------------------------------------------ Phase 3 motion (Dan's brief, 2 Dec 2026) */
@@ -191,8 +180,10 @@ body {
    everything here: transform, opacity and clip-path only; one easing, cubic-bezier(0.23, 1, 0.32, 1), a strong ease
    out; everything runs once; nothing loops and no number counts. Every animation sits inside
    prefers-reduced-motion: no-preference, so under reduce the page is at rest from the first paint and nothing is ever
-   hidden. These are motion values, not generated tokens (as --motion-spring above): the press's 120ms replaces the
-   duration-press token (80ms) for the buttons and the offer card. */
+   hidden. These are motion values, not generated tokens (as --motion-spring-duration above): the press's 120ms
+   replaces the duration-press token (80ms) for the buttons and the offer card. The hover colour changes (a link's
+   underline, a card's border, a field's border: 150ms, duration-colour) move nothing and stay, on this same curve, so
+   the site has one easing; GSAP's drawer settle takes it too (components/site/DrawerGesture.tsx). */
 :root {
   --motion-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   /* Item 7: every button presses to 0.97 over 120ms; item 6: the offer card to 0.99 over the same. */
@@ -282,8 +273,8 @@ body {
      bar's own box, 500ms each, 25ms apart in month order from 120ms, once the copy has begun. A printed value fades in
      over 250ms from 300ms into its bar, when the ease has brought the bar to 99% of its height, so it follows its bar
      and the last bar (Oct 26) and its £48.8k finish last (the label at 1245ms). --bar-i is the bar's index. Both plot
-     heights the chart draws animate; only the one on screen is seen, so a window resized across 1024px grows the
-     other drawing's bars as it appears (a height change, such as a phone's address bar, never restarts them).
+     heights the chart draws animate at load; the one not shown is visibility: hidden, never display: none, so a
+     window resized or turned across 1024px shows the other drawing already grown, and nothing replays.
      Fill-mode backwards holds each bar at 0 through its delay and lets it go at the end, so a finished bar is plain
      svg again. */
   .hero[data-enter] [data-chart-bar] {

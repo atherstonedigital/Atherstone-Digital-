@@ -23,7 +23,7 @@ export const fieldClasses = cn(
   'rounded-radius-sm border border-rule-strong bg-paper-raised px-space-4 py-space-3 text-ink',
   'placeholder:text-ink-muted placeholder:opacity-100',
   'hover:border-ink aria-[invalid=true]:border-signal-critical',
-  '[transition:border-color_var(--duration-colour)_ease-out] motion-reduce:transition-none',
+  '[transition:border-color_var(--duration-colour)_var(--motion-ease-out)] motion-reduce:transition-none',
   'disabled:cursor-default disabled:opacity-40 disabled:hover:border-rule-strong',
   'autofill:shadow-[inset_0_0_0_1000px_var(--paper-raised)] autofill:[-webkit-text-fill-color:var(--ink)]',
 );

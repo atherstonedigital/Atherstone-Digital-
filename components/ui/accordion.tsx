@@ -14,10 +14,10 @@ import { cn } from '@/lib/utils';
 //
 // Motion state changes set their final state at once (brand book, States; Phase 2.4 step 14): the answer's space opens
 //        and closes immediately, so a fast double tap never leaves an item half open, and nothing waits on
-//        transitionend. On opening, the answer fades in and settles 8px into place on a 300ms spring, and the chevron
-//        turns on the same spring, on opacity and transform only (brand book: never a layout property). The spring is
-//        --motion-spring in app/globals.css, a critically damped spring written as a CSS linear() curve: it leaves
-//        from rest and comes to rest without passing its mark, as apple-design asks of motion nothing threw. Closing
+//        transitionend. On opening, the answer fades in and settles 8px into place over 300ms, and the chevron turns
+//        over the same, on opacity and transform only (brand book: never a layout property). The curve is Dan's Phase 3
+//        easing (2 Dec 2026), --motion-ease-out in app/globals.css, cubic-bezier(0.23, 1, 0.32, 1): a strong ease out
+//        that never passes its mark. It replaced Phase 2.4's linear() spring, so the site has one curve. Closing
 //        hides the answer at once, which cancels any fade still running; reopening starts it again from its
 //        @starting-style. Under reduced motion both are instant. A browser without @starting-style opens at once,
 //        which is the reduced-motion behaviour anyway. No drag gesture (CLAUDE.md, the owner's ruling).
@@ -84,7 +84,7 @@ const AccordionTrigger = React.forwardRef<React.ElementRef<typeof AccordionPrimi
               // on press too, so a tap answers on touch (Phase 3 review). No scale: 0.98 on a full-width row would move
               // its edges about 7px.
               'underline decoration-transparent decoration-1 underline-offset-[5px] hover:decoration-current active:decoration-current',
-              '[transition:text-decoration-color_var(--duration-colour)_ease-out] motion-reduce:transition-none',
+              '[transition:text-decoration-color_var(--duration-colour)_var(--motion-ease-out)] motion-reduce:transition-none',
               '[-webkit-tap-highlight-color:transparent]',
               className,
             )}
@@ -99,7 +99,7 @@ const AccordionTrigger = React.forwardRef<React.ElementRef<typeof AccordionPrimi
                 // Centred on the first line: half of the line's height less the icon's 20px.
                 'mt-[calc((var(--heading-2-font-size)*var(--heading-2-line-height)_-_20px)/2)]',
                 'shrink-0 text-ink group-data-[state=open]/accordion-trigger:rotate-180',
-                '[transition:transform_var(--motion-spring-duration)_var(--motion-spring)] motion-reduce:transition-none',
+                '[transition:transform_var(--motion-spring-duration)_var(--motion-ease-out)] motion-reduce:transition-none',
               )}
             />
           </AccordionPrimitive.Trigger>
@@ -121,7 +121,7 @@ const AccordionContent = React.forwardRef<HTMLDivElement, React.HTMLAttributes<H
         aria-labelledby={triggerId}
         className={cn(
           'group-data-[state=closed]/accordion-item:hidden',
-          '[transition:opacity_var(--motion-spring-duration)_var(--motion-spring),transform_var(--motion-spring-duration)_var(--motion-spring)]',
+          '[transition:opacity_var(--motion-spring-duration)_var(--motion-ease-out),transform_var(--motion-spring-duration)_var(--motion-ease-out)]',
           '[@starting-style]:-translate-y-space-2 [@starting-style]:opacity-0 motion-reduce:transition-none',
         )}
         {...props}

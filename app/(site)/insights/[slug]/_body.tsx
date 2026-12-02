@@ -101,7 +101,9 @@ function leavesSite(href: string) {
 const H2_CLASS = 'article-h2';
 
 function Heading2({ children }: { children?: React.ReactNode }) {
-  return <SectionHeading heading={children} className={H2_CLASS} />;
+  // reveal={false}: an article body is long-form reading and does not reveal, so its H2s stand still with the text
+  // round them (Phase 3 review).
+  return <SectionHeading heading={children} className={H2_CLASS} reveal={false} />;
 }
 
 function Heading3({ children }: { children?: React.ReactNode }) {

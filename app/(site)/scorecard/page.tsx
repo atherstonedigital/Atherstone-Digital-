@@ -52,7 +52,9 @@ export default function ScorecardPage() {
               className="max-[899px]:[&>h2]:mt-0"
             />
             {contents ? (
-              <ol className="grid grid-cols-1">
+              // The seven numbers rise into place in turn where they start below the fold, as on a phone (Phase 3,
+              // item 3); beside the head from 900px they are in view at load and never hidden.
+              <ol data-reveal-stagger="" className="grid grid-cols-1">
                 {contents.items.map((item, index) => (
                   <li
                     key={item.title}

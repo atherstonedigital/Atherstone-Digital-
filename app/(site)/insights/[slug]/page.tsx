@@ -144,7 +144,7 @@ export default async function InsightRoute({ params }: InsightPageProps) {
               headingId="related-heading"
               content={{ eyebrow: insights.eyebrow, heading: articleFoot.relatedHeading, articles: related }}
             />
-            <ForwardLink link={articleFoot.allInsights} className="mt-space-4" />
+            <ForwardLink data-reveal="" link={articleFoot.allInsights} className="mt-space-4" />
           </div>
         </Screen>
       ) : null}

@@ -154,7 +154,7 @@ export function SectorTiles({
                 className={cn(
                   'heading-2 text-ink',
                   // The hover answer (Phase 2.7, step 8): the name from ink to green-700, 150ms, nothing moves.
-                  'transition-colors duration-colour ease-out group-hover/sector:text-green-700',
+                  'transition-[color] duration-colour ease-[var(--motion-ease-out)] group-hover/sector:text-green-700',
                 )}
               >
                 {sector.tileLabel}

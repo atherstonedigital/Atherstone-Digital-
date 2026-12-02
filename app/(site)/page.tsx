@@ -76,9 +76,9 @@ import { ShowroomPhoto } from './_home/ShowroomPhoto';
 // is a legible crop (item 11); the slab behind Dan's portrait is gone (item 12). One bleed is left on the page, the How
 // it works photograph. The reveal markers (item 3, components/site/RevealObserver.tsx, mounted in SiteShell): every
 // SectionHeading marks itself; here data-reveal-stagger on the figure row, the small stats, the two testimonial rows
-// and the offer cards (a card row), data-reveal on the source note, All results, the offers button and the contact
-// intro; AboutStrip marks its bio, ledger and link, and data-reveal="clip" on the portrait's frame. The hero and the
-// first section are never marked, and no marked element holds another.
+// and the offer cards (a card row), data-reveal on the source note, All results, the offers button, and the contact
+// intro, direct lines and form; AboutStrip marks its bio, ledger and link, and data-reveal="clip" on the portrait's
+// frame. The hero and the first section are never marked, and no marked element holds another.
 //
 // The root layout writes the Organization JSON-LD; the homepage needs no other schema (plan, Structured data).
 
@@ -365,9 +365,14 @@ export default function HomePage() {
             <p data-reveal="" className="body-lg max-w-measure-lg">
               {contactSection.intro}
             </p>
-            <DirectLines ground="band" className="mt-space-8" />
+            {/* DirectLines takes no extra props, so its reveal is a wrapper; the form's too, as /contact sets it. */}
+            <div data-reveal="" className="mt-space-8">
+              <DirectLines ground="band" />
+            </div>
           </div>
-          <ContactForm ground="band" labelledBy="contact-heading" />
+          <div data-reveal="" className="min-w-0">
+            <ContactForm ground="band" labelledBy="contact-heading" />
+          </div>
         </div>
       </Screen>
     </>

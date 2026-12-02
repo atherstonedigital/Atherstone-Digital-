@@ -1,179 +1,99 @@
 import type { Metadata, Viewport } from 'next';
-import { Fraunces, Hanken_Grotesk } from 'next/font/google';
+import { Newsreader, Schibsted_Grotesk } from 'next/font/google';
 import Script from 'next/script';
+
+import { JsonLd } from '@/components/site/JsonLd';
+import { colorValues } from '@/lib/design/tokens';
+import { defaultMetadata, organizationJsonLd } from '@/lib/seo';
+import { themeInitScript } from '@/lib/theme';
 import './globals.css';
-import { Header } from '@/components/Header';
-import { Footer } from '@/components/Footer';
-import { CustomCursor } from '@/components/CustomCursor';
-import { siteConfig } from '@/lib/siteConfig';
 
 const GA_ID = 'G-65K1KRBWQJ';
 
-const fraunces = Fraunces({
+// The design system's two families (docs/brand: display and sans). next/font self-hosts them with display swap and a
+// metric-adjusted local fallback, so nothing shifts when the web font arrives. app/styles/tokens.css maps these
+// variables into --font-display and --font-sans.
+//
+// Newsreader is the exception: Next 14.2.5 ships no metrics for it, so adjustFontFallback: true only logs "Failed to
+// find font override values" and emits no fallback. It is off here, and tokens.css supplies the adjusted face instead
+// ("Newsreader fallback", second in --font-display, from design/tokens.additions.json).
+//
+// The italic is its own call (Phase 3 review). next/font preloads every face in a call, so with both styles in one the
+// 144KB italic was fetched at high priority on every page, though only the testimonials (.quote, always below the
+// fold) use it. A separate call is a separate family, so .quote names it (app/globals.css); it is not preloaded and
+// loads when a quote first renders.
+const newsreader = Newsreader({
   subsets: ['latin'],
-  variable: '--font-fraunces',
+  variable: '--font-newsreader',
   display: 'swap',
   axes: ['opsz'],
+  style: ['normal'],
+  adjustFontFallback: false,
 });
 
-const hankenGrotesk = Hanken_Grotesk({
+const newsreaderItalic = Newsreader({
   subsets: ['latin'],
-  variable: '--font-hanken-grotesk',
+  variable: '--font-newsreader-italic',
   display: 'swap',
+  axes: ['opsz'],
+  style: ['italic'],
+  adjustFontFallback: false,
+  preload: false,
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL('https://www.atherstonedigital.com'),
-  title: {
-    default: siteConfig.homepageTitle,
-    template: '%s | Atherstone Digital',
-  },
-  description: 'Senior Shopify ecommerce, run end to end. CRO, paid media, automation and development for brands doing £500k to £5M. 3 partners max. Book a 30-minute call.',
-  authors: [{ name: 'Dan Le Gresley' }],
-  icons: {
-    icon: '/favicon-a-clay.svg',
-    apple: '/apple-touch-icon.png',
-  },
-  openGraph: {
-    type: 'website',
-    locale: 'en_GB',
-    url: 'https://www.atherstonedigital.com',
-    siteName: 'Atherstone Digital',
-    images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'Atherstone Digital' }],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    images: ['/og-image.jpg'],
-  },
-  other: {
-    'geo.region': 'GB-WAR',
-    'geo.placename': 'Atherstone',
-    'geo.position': '52.5746;-1.5492',
-    'ICBM': '52.5746, -1.5492',
-  },
-};
+const schibstedGrotesk = Schibsted_Grotesk({
+  subsets: ['latin'],
+  variable: '--font-schibsted-grotesk',
+  display: 'swap',
+  weight: ['400', '500', '600'],
+  adjustFontFallback: true,
+});
 
+const fontVariables = [newsreader, newsreaderItalic, schibstedGrotesk].map((f) => f.variable).join(' ');
+
+// The taste kit's entrance line (design-taste-frontend, motion.md: the hero's entrance), in <head> so it runs before
+// the body parses: m-enter holds the hero's copy at 1% (components/site/Hero.tsx) until GSAP takes it on hydration;
+// m-enter-done lets it go. The timer is the fallback for slow or failed JavaScript: after 1000ms the copy stands with
+// no entrance. 1000ms is the hero's earlier fallback, kept over the kit's 700ms so a slower phone still hydrates in
+// time to see the entrance.
+const heroEnterScript =
+  "document.documentElement.classList.add('m-enter');setTimeout(function(){document.documentElement.classList.add('m-enter-done')},1000)";
+
+// Site-wide defaults from lib/seo.ts: metadataBase, the title template (for routes that set a plain title, such as
+// /design-system), the homepage description and the og-home share image. Every route in app/(site) overrides them
+// with buildMetadata(). The icons come from the file conventions (app/icon.svg, app/apple-icon.png, app/manifest.ts)
+// plus the two PNG links in <head> below.
+export const metadata: Metadata = defaultMetadata;
+
+// The browser bar follows the page ground in each theme, from the generated tokens, never a written hex.
 export const viewport: Viewport = {
-  themeColor: '#F3F0E8',
-};
-
-const globalSchema = {
-  '@context': 'https://schema.org',
-  '@graph': [
-    {
-      '@type': ['Organization', 'ProfessionalService'],
-      '@id': 'https://www.atherstonedigital.com/#organization',
-      name: 'Atherstone Digital',
-      url: 'https://www.atherstonedigital.com',
-      logo: {
-        '@type': 'ImageObject',
-        url: 'https://www.atherstonedigital.com/og-image.png',
-      },
-      description: 'A Shopify ecommerce consultancy for brands doing £500k\u2013£5M in annual revenue. AI-augmented operator replacing fragmented agency rosters with one senior partner. Based in Atherstone, Warwickshire.',
-      email: 'info@atherstonedigital.com',
-      telephone: '+447810838129',
-      founder: {
-        '@type': 'Person',
-        name: 'Dan Le Gresley',
-        jobTitle: 'Shopify Ecommerce Consultant',
-        sameAs: ['https://www.linkedin.com/in/danlegresley/'],
-      },
-      contactPoint: {
-        '@type': 'ContactPoint',
-        telephone: '+447810838129',
-        email: 'info@atherstonedigital.com',
-        contactType: 'customer service',
-      },
-      priceRange: '£3,000 - £5,000',
-      address: {
-        '@type': 'PostalAddress',
-        addressLocality: 'Atherstone',
-        addressRegion: 'Warwickshire',
-        postalCode: 'CV9',
-        addressCountry: 'GB',
-      },
-      geo: { '@type': 'GeoCoordinates', latitude: 52.5746, longitude: -1.5492 },
-      areaServed: [
-        { '@type': 'City', name: 'Atherstone' },
-        { '@type': 'City', name: 'Tamworth' },
-        { '@type': 'City', name: 'Birmingham' },
-        { '@type': 'City', name: 'Coventry' },
-        { '@type': 'City', name: 'Leicester' },
-        { '@type': 'AdministrativeArea', name: 'Warwickshire' },
-        { '@type': 'AdministrativeArea', name: 'West Midlands' },
-        { '@type': 'Country', name: 'United Kingdom' },
-      ],
-      openingHoursSpecification: {
-        '@type': 'OpeningHoursSpecification',
-        dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
-        opens: '09:00',
-        closes: '18:00',
-      },
-      sameAs: ['https://www.linkedin.com/in/danlegresley/'],
-    },
-    {
-      '@type': 'Person',
-      '@id': 'https://www.atherstonedigital.com/#dan',
-      name: 'Dan Le Gresley',
-      jobTitle: 'Shopify Ecommerce Consultant',
-      worksFor: { '@id': 'https://www.atherstonedigital.com/#organization' },
-      url: 'https://www.atherstonedigital.com/about',
-      sameAs: ['https://www.linkedin.com/in/danlegresley/'],
-      description: '15+ years scaling ecommerce brands. Former Head of Ecommerce at a UK £50M retailer. Shopify Plus Partner, Google Ads Certified, Klaviyo Expert.',
-    },
-    {
-      '@type': 'WebSite',
-      '@id': 'https://www.atherstonedigital.com/#website',
-      url: 'https://www.atherstonedigital.com',
-      name: 'Atherstone Digital',
-      publisher: { '@id': 'https://www.atherstonedigital.com/#organization' },
-    },
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: colorValues.paper.light },
+    { media: '(prefers-color-scheme: dark)', color: colorValues.paper.dark },
   ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-GB" className={`${fraunces.variable} ${hankenGrotesk.variable}`}>
+    <html lang="en-GB" className={fontVariables} suppressHydrationWarning>
       <head>
-        <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="afterInteractive" />
-        <Script id="ga4-init" strategy="afterInteractive">
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <script dangerouslySetInnerHTML={{ __html: heroEnterScript }} />
+        {/* lazyOnload (Phase 3 review): injected at idle after the load event, with no preload in the head, so gtag.js
+            never competes with the fonts, the CSS or the largest paint. The trade: a visit that leaves before the
+            page has loaded and gone idle is not counted. */}
+        <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="lazyOnload" />
+        <Script id="ga4-init" strategy="lazyOnload">
           {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA_ID}');`}
         </Script>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(globalSchema) }}
-        />
         <link rel="alternate" type="text/markdown" href="/llms.txt" title="AI Context" />
+        {/* Google Search shows a favicon at a multiple of 48px (docs/brand Favicons README). */}
+        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+        <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
+        {/* Organization, site-wide (plan, Structured data). */}
+        <JsonLd data={organizationJsonLd()} />
       </head>
-      <body className="antialiased font-sans bg-brand-dark text-brand-text">
-          <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[9999] focus:px-4 focus:py-2 focus:bg-brand-primary focus:text-brand-dark focus:font-bold focus:rounded-lg focus:outline-none">
-            Skip to main content
-          </a>
-          <form name="application" data-netlify="true" hidden>
-            <input type="text" name="name" />
-            <input type="email" name="email" />
-            <input type="url" name="website" />
-            <select name="revenue" />
-            <input type="text" name="stack" />
-            <textarea name="why_switch" />
-          </form>
-          <form name="lead-magnet" data-netlify="true" hidden>
-            <input type="email" name="email" />
-          </form>
-          <form name="contact" data-netlify="true" hidden>
-            <input type="text" name="name" />
-            <input type="email" name="email" />
-            <input type="url" name="website" />
-            <textarea name="challenge" />
-          </form>
-
-          <CustomCursor />
-          <Header />
-          <main id="main-content" className="flex-grow min-h-screen">
-            {children}
-          </main>
-          <Footer />
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

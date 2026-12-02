@@ -143,17 +143,22 @@ export interface ProofChart {
 }
 
 /**
- * The homepage proof block's figures, quieter line and chart. Two modules export it as `proofData`: the committed
- * lib/content/proof-data.ts (the public version) and the gitignored lib/content/proof-data.private.ts (the full proof,
- * pending the client's written permission), which next.config.mjs swaps in at build when it exists. Both type-check
- * against this one shape.
+ * The homepage proof block's figures, small stats, source note and chart. Two modules export it as `proofData`: the
+ * committed lib/content/proof-data.ts (the public version) and the gitignored lib/content/proof-data.private.ts (the
+ * full proof, pending the client's written permission), which next.config.mjs swaps in at build when it exists. Both
+ * type-check against this one shape.
+ *
+ * Phase 3, item 10 (Dan's brief, 2 Dec 2026): the figures that were one quieter paragraph under the three StatBlocks are
+ * now data, the row of four small stats, and the paragraph's last sentence is the source note under them.
  */
 export interface ProofData {
   /** Exactly three: the StatRow's figures, in order. */
   figures: [ProofStat, ProofStat, ProofStat];
-  /** The one quieter line beneath the figures, in small; null where the version has none. */
-  quieterLine: string | null;
-  /** The revenue chart under the figures; null where the version has none. */
+  /** Exactly four: the row of small stats under the figures (SmallStats), in order; null where the version has none. */
+  smallStats: [ProofStat, ProofStat, ProofStat, ProofStat] | null;
+  /** The one line under the small stats saying where every figure comes from, in small; null where there is none. */
+  sourceNote: string | null;
+  /** The revenue chart (the hero's object since Phase 2.7); null where the version has none. */
   chart: ProofChart | null;
 }
 

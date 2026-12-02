@@ -30,6 +30,9 @@ import { cn } from '@/lib/utils';
 // space-4 padding). Full width, a card set its words 17px inside the container's line at every width, which the gate's
 // container-edges (SR-6) fails and no card padding can fix. They take the list the owner's brief gave the homepage's
 // problems in Phase 2.5, so the site sets its problems as rows, never as boxes.
+//
+// Phase 3, item 3 (Dan's brief, 2 Dec 2026): the rows of either list rise into place in turn, 50ms apart, as the list
+// enters the viewport (data-reveal-stagger, components/site/RevealObserver.tsx); the heading reveals itself.
 
 export interface ProblemCardsProps extends Omit<React.HTMLAttributes<HTMLElement>, 'content' | 'children'> {
   /** problems from lib/content/site.ts on the homepage; a sector page passes its own. */
@@ -129,7 +132,8 @@ export function ProblemCards({
         />
       ) : null}
       {band ? (
-        <ol className="grid grid-cols-1 divide-y divide-paper">
+        // The ledger's rows rise in turn as it enters the viewport, 50ms apart (Phase 3, item 3).
+        <ol data-reveal-stagger="" className="grid grid-cols-1 divide-y divide-paper">
           {content.items.map((item, index) => (
             <li
               key={item.title}
@@ -155,7 +159,7 @@ export function ProblemCards({
           ))}
         </ol>
       ) : (
-        <ul className={cn('grid grid-cols-1', paperRules)}>
+        <ul data-reveal-stagger="" className={cn('grid grid-cols-1', paperRules)}>
           {content.items.map((item) => (
             <li
               key={item.title}

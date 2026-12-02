@@ -73,7 +73,12 @@ export function CTABand({
     >
       <div className={container}>
         <SectionHeading ground="band" eyebrow={eyebrow} heading={heading} headingId={headingId} />
-        <div className="grid grid-cols-1 gap-y-space-8 min-[900px]:grid-cols-2 min-[900px]:items-start min-[900px]:gap-x-space-6">
+        {/* The body, then the button panel, rise into place in turn as the band enters the viewport (Phase 3, item 3);
+            the heading reveals itself. */}
+        <div
+          data-reveal-stagger=""
+          className="grid grid-cols-1 gap-y-space-8 min-[900px]:grid-cols-2 min-[900px]:items-start min-[900px]:gap-x-space-6"
+        >
           {body ? <p className="body-lg max-w-measure">{body}</p> : null}
           {/* As wide as its buttons from 720px: side by side from 1200px; from 720 to 1199px one above the other, one
               width, so the panel stays under half the container (side by side, the buttons and the panel's padding come

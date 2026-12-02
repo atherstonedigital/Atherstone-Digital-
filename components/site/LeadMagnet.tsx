@@ -77,14 +77,17 @@ export function LeadMagnet({
   const Heading = headingLevel === 2 ? 'h2' : 'h3';
 
   return (
-    <div className={cn(panel && formPanelClasses('paper'), className)}>
+    // The panel rises into place as a block when it enters the viewport (Phase 3, item 3); above the fold at load, as
+    // on /scorecard at desktop widths, it is never hidden.
+    <div data-reveal="" className={cn(panel && formPanelClasses('paper'), className)}>
       {labelledBy ? null : (
         <>
           <Heading id={titleId} className={cn(headingLevel === 2 ? 'heading-1' : 'heading-2', 'mb-space-3 text-ink')}>
             {/* With an href the heading is the way to the landing page: a text link that keeps the heading's weight
-                (heading-1 is 500, the link's own weight; heading-2 is 600). */}
+                (heading-1 is 500, the link's own weight; heading-2 is 600). On one line heading-2 is 27px tall, so the
+                link draws a 44px hit area (Phase 3, item 13). */}
             {content.href ? (
-              <TextLink href={content.href} className={headingLevel === 2 ? undefined : 'font-semibold'}>
+              <TextLink href={content.href} hitArea className={headingLevel === 2 ? undefined : 'font-semibold'}>
                 {content.heading}
               </TextLink>
             ) : (

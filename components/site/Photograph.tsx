@@ -17,7 +17,8 @@ import { cn } from '@/lib/utils';
  * border, radius-0: never a circle, a tilt, a device frame, a shadow or text over it, and no caption. Lazy unless
  * `priority` marks it the first image in the viewport.
  */
-export interface PhotographProps {
+export interface PhotographProps
+  extends Omit<React.ImgHTMLAttributes<HTMLImageElement>, 'src' | 'srcSet' | 'sizes' | 'alt' | 'width' | 'height' | 'className'> {
   photo: Photo;
   /** The width it really renders at in each band, as an img sizes list (see splitSizes and fiveColumnSizes). */
   sizes: string;
@@ -26,7 +27,7 @@ export interface PhotographProps {
   className?: string;
 }
 
-export function Photograph({ photo, sizes, priority = false, className }: PhotographProps) {
+export function Photograph({ photo, sizes, priority = false, className, ...rest }: PhotographProps) {
   const { props } = getImageProps({
     src: photo.src,
     width: photo.width,
@@ -39,8 +40,11 @@ export function Photograph({ photo, sizes, priority = false, className }: Photog
   });
   return (
     // A plain img on next/image's props, with the generated srcset (see above).
+    // rest carries attributes a page adds, such as data-reveal (Phase 3, item 3: a photograph below the fold rises into
+    // place as it enters the viewport).
     <img
       {...props}
+      {...rest}
       alt={photo.alt}
       srcSet={photo.srcSet}
       sizes={sizes}

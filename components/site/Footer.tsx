@@ -35,16 +35,18 @@ const LEAVES_SITE = '(leaves this site)';
 /**
  * Ink, a 44px target, and the step 8 underline: 1px, 3px below, drawn in brass-600 on hover and on press, as every
  * link's (Phase 2.7 review: hover is one thing). Ink, not green-700: the footer's links read as a list, not as running
- * copy. From 1200px with
- * a mouse (a fine pointer that hovers) the rows close up to 32px, 8px apart (brand book: 44px targets are for touch);
- * a touch screen keeps 44px at every width.
+ * copy. Every link is a 44px target at every width (Phase 3, item 13 of Dan's brief, 2 Dec 2026: a touch laptop reports
+ * a fine pointer, so the 32px rows Phase 2.7 gave a mouse from 1200px were too small to tap). From 1200px with a mouse
+ * the rows close up instead by losing the 8px between them (footerRowGap), so the lists keep their tighter pitch.
  */
 const footerLinkStyle = cn(
   'inline-flex min-h-touch-target items-center gap-space-2 text-ink',
-  '[@media(min-width:1200px)_and_(hover:hover)_and_(pointer:fine)]:min-h-space-8',
   'underline decoration-transparent decoration-1 underline-offset-[3px]',
   'transition-[text-decoration-color] duration-colour ease-out hover:decoration-brass-600 active:decoration-brass-600 motion-reduce:transition-none',
 );
+
+/** The space between link rows: 8px, none from 1200px with a mouse, where the 44px rows stand edge to edge. */
+const footerRowGap = 'gap-y-space-2 [@media(min-width:1200px)_and_(hover:hover)_and_(pointer:fine)]:gap-y-0';
 
 function FooterLink({ link }: { link: SiteLink }) {
   if (link.external) {
@@ -77,7 +79,7 @@ function Column({ column, id }: { column: FooterColumn; id: string }) {
       <p id={id} className="eyebrow mb-space-2 text-ink-muted">
         {column.label}
       </p>
-      <ul aria-labelledby={id} className="grid gap-space-2">
+      <ul aria-labelledby={id} className={cn('grid', footerRowGap)}>
         {column.links.map((link) => (
           <li key={link.href}>
             <FooterLink link={link} />
@@ -155,7 +157,12 @@ export function Footer({
               {/* From 900 to 1199px on the link columns' grid, the row running line to line; one column otherwise:
                   below 900px a third of the container is narrower than the email address, and from 1200px the links
                   stack in the last column. */}
-              <ul className="grid grid-cols-1 gap-y-space-2 min-[900px]:max-[1199px]:grid-cols-3 min-[900px]:max-[1199px]:gap-x-gutter">
+              <ul
+                className={cn(
+                  'grid grid-cols-1 min-[900px]:max-[1199px]:grid-cols-3 min-[900px]:max-[1199px]:gap-x-gutter',
+                  footerRowGap,
+                )}
+              >
                 {contactLinks.map((link) => (
                   <li key={link.href} className="min-w-0">
                     <FooterLink link={link} />

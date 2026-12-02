@@ -105,6 +105,8 @@ export function SectorTiles({
         />
       ) : null}
       <ul
+        // The sectors rise into place in turn, 50ms apart, as the row enters the viewport (Phase 3, item 3).
+        data-reveal-stagger=""
         className={cn(
           // A ruled list: a rule between rows.
           'grid grid-cols-1 divide-y divide-rule',

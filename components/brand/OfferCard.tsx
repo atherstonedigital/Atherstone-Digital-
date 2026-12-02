@@ -1,5 +1,6 @@
 import * as React from 'react';
 import NextLink from 'next/link';
+import { ArrowRight } from 'lucide-react';
 
 import { textLinkVariants } from '@/components/brand/Button';
 import { linkedCardHover } from '@/components/brand/LinkedCard';
@@ -12,7 +13,15 @@ import { cn } from '@/lib/utils';
 //
 // The whole card is the link (its text link is stretched over it). Phase 2.7, step 8 (the owner's brief: hover is one
 // thing): on hover the card's border goes from rule (brass-300 on the highlighted card) to rule-strong over 150ms and
-// the link's underline turns brass-600, as every text link's does. No lift, no shadow: nothing moves.
+// the link's underline turns brass-600, as every text link's does. No lift, no shadow.
+//
+// Phase 3, item 6 (Dan's brief, 2 Dec 2026, approved over Phase 2.7's "nothing moves on hover"): "Read more" ends in the
+// forward link's arrow (lucide ArrowRight, 20px, stroke 1.5, as ForwardLink sets it; the Icons README names "Read more"
+// as a forward link), and on hover the arrow moves 2px right over 150ms. The hover answer only runs where hover is real,
+// inside @media (hover: hover) and (pointer: fine), so a tap never leaves it stuck. On press the whole card scales to
+// 0.99 over 120ms and returns on release (:active, which the card takes while its stretched link is pressed), the same
+// cancellable transition as the buttons' 0.97. Both on cubic-bezier(0.23, 1, 0.32, 1), transform only, and only under
+// prefers-reduced-motion: no-preference; the border and underline changes stay for everyone.
 
 export type OfferCardContent = Pick<
   Offer,
@@ -51,6 +60,10 @@ export function OfferCard({ offer, headingLevel: Heading = 'h3', as: Tag = 'div'
         'group relative flex flex-col gap-space-3 rounded-radius-0 border border-rule bg-paper p-space-4 text-ink',
         // The hover answer: the border to rule-strong over 150ms (components/brand/LinkedCard.tsx).
         linkedCardHover,
+        // The press (Phase 3, item 6): 0.99 over 120ms beside the border's 150ms. After linkedCardHover, so this
+        // transition list replaces its border-only one; none under reduced motion.
+        '[transition:border-color_var(--duration-colour)_ease-out,transform_var(--motion-press-duration)_var(--motion-ease-out)]',
+        'motion-safe:active:scale-[0.99] motion-reduce:transition-none',
         // The highlight: brass-300 fill and border; the text stays ink. Hover still takes the border to rule-strong.
         highlight && 'border-brass-300 bg-brass-300',
         className,
@@ -67,11 +80,22 @@ export function OfferCard({ offer, headingLevel: Heading = 'h3', as: Tag = 'div'
           textLinkVariants({ tone: highlight ? 'highlight' : 'default' }),
           // A 44px row of its own (WCAG 2.5.8, brand book: touch targets), and stretched over the card by ::after, so
           // the card is one target; the underline turns brass-600 on card hover.
-          'inline-flex min-h-touch-target items-center self-start after:absolute after:inset-0 group-hover:decoration-brass-600',
+          'inline-flex min-h-touch-target items-center gap-space-1 self-start after:absolute after:inset-0 group-hover:decoration-brass-600',
         )}
       >
         {readMore}
         {readMoreContext ? <span className="sr-only"> {readMoreContext}</span> : null}
+        <ArrowRight
+          aria-hidden="true"
+          size={20}
+          strokeWidth={1.5}
+          className={cn(
+            'shrink-0',
+            // The arrow's 2px on card hover (Phase 3, item 6), only with a real hover and motion allowed.
+            '[transition:transform_var(--duration-colour)_var(--motion-ease-out)] motion-reduce:transition-none',
+            'motion-safe:[@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-[2px]',
+          )}
+        />
       </NextLink>
     </Tag>
   );

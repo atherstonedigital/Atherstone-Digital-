@@ -54,7 +54,9 @@ export default function ResultsPage() {
           <ResultsFilter cards={cards} sectors={sectors} problems={problems} labels={filterLabels} params={FILTER_PARAMS} />
         ) : (
           // The filter's own card grid, without the filter (./_filter.tsx renders the same list under it).
-          <ul className="grid grid-cols-1 gap-space-6 min-[720px]:grid-cols-2 min-[720px]:gap-x-space-6">
+          // The cards rise into place in turn, 50ms apart, where they start below the fold (Phase 3, item 3); the
+          // page head above them never moves.
+          <ul data-reveal-stagger="" className="grid grid-cols-1 gap-space-6 min-[720px]:grid-cols-2 min-[720px]:gap-x-space-6">
             {cards.map((card) => (
               <li key={card.slug} className="grid">
                 <CaseStudyCard card={card} />

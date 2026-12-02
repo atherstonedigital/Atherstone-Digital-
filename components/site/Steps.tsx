@@ -26,6 +26,10 @@ import { cn } from '@/lib/utils';
 //     short of their half, so their rules and copy end space-6 clear of the photograph (Phase 2.7 review).
 // The numbers are ink-muted; the homepage sets them in brass-600 (numberTone brass, Phase 2.7 step 6: one of the two
 // added uses of the accent).
+//
+// Phase 3, item 3 (Dan's brief, 2 Dec 2026): the steps rise into place in turn, 50ms apart, as the list enters the
+// viewport (data-reveal-stagger, components/site/RevealObserver.tsx); the heading reveals itself, and the homepage's
+// photograph in the aside uncovers by its own clip (ShowroomPhoto, item 4).
 
 export interface StepsProps extends Omit<React.HTMLAttributes<HTMLElement>, 'content' | 'children'> {
   /** howItWorks from lib/content/site.ts on the homepage. With no eyebrow, the heading lines up with eyebrowed ones. */
@@ -75,7 +79,7 @@ export function Steps({
   const numberColour = numberTone === 'brass' ? 'text-brass-600' : 'text-ink-muted';
 
   const list = split ? (
-    <ol className={cn('grid grid-cols-1 divide-y divide-rule', asideBleed && 'min-[900px]:pr-space-3')}>
+    <ol data-reveal-stagger="" className={cn('grid grid-cols-1 divide-y divide-rule', asideBleed && 'min-[900px]:pr-space-3')}>
       {content.steps.map((item) => (
         // A rule parts each row from the next (the list draws it, so every row is set alike), space-4 each side.
         <li key={item.number} className="grid grid-cols-1 gap-y-space-2 py-space-4 first:pt-0 last:pb-0">
@@ -88,7 +92,7 @@ export function Steps({
       ))}
     </ol>
   ) : (
-    <ol className="grid grid-cols-1">
+    <ol data-reveal-stagger="" className="grid grid-cols-1">
       {content.steps.map((item) => (
         <li
           key={item.number}

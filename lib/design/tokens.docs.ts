@@ -47,6 +47,8 @@ export interface TypeDoc {
     change?: string;
     reason: string;
     steps?: readonly { minWidth: number; fontSize: string }[];
+    /** tokens.json's size, where an approved addition replaces it. */
+    wasFontSize?: string;
     fontVariationSettings?: string;
     fontVariantNumeric?: string;
     textTransform?: string;
@@ -435,15 +437,16 @@ export const typeDocs: readonly TypeDoc[] = [
     "name": "eyebrow",
     "group": "Text",
     "family": "sans",
-    "fontSize": "12px",
+    "fontSize": "14px",
     "lineHeight": "1.2",
     "fontWeight": 600,
     "letterSpacing": "0.08em",
     "sample": "FOR FURNITURE AND INTERIORS RETAILERS",
     "usage": "Set in uppercase in CSS. The label above a heading, the sector tag on an article. ink-muted, or brass-600 on the homepage hero only.",
     "addition": {
-      "change": "structured from the usage note",
-      "reason": "The eyebrow usage note says set in uppercase in CSS, and the SectionHeading component takes sentence-case text and sets it uppercase. Structured here so the generated .eyebrow class does it.",
+      "change": "structured from the usage note; size from 12px to 14px",
+      "reason": "The eyebrow usage note says set in uppercase in CSS, and the SectionHeading component takes sentence-case text and sets it uppercase. Structured here so the generated .eyebrow class does it. Phase 3 item 13, Dan, 2 Dec 2026: no text on the site is set under 14px. tokens.json's 12px eyebrow was the only style below it, so it takes small's 14px; its weight 600, its 0.08em tracking, its 1.2 line height and its uppercase are unchanged.",
+      "wasFontSize": "12px",
       "textTransform": "uppercase"
     }
   },

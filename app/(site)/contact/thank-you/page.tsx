@@ -33,8 +33,11 @@ export default function ThankYouPage() {
         <p className="body-lg max-w-measure-lg">{page.body}</p>
       </header>
       <div>
-        <p className="body mb-space-6 max-w-measure">{page.followUpLead}</p>
-        <ul className="grid grid-cols-1 gap-space-6 min-[720px]:grid-cols-2 min-[720px]:gap-x-space-6">
+        {/* Below the head, the lead line and the two cards rise into place (Phase 3, item 3). */}
+        <p data-reveal="" className="body mb-space-6 max-w-measure">
+          {page.followUpLead}
+        </p>
+        <ul data-reveal-stagger="" className="grid grid-cols-1 gap-space-6 min-[720px]:grid-cols-2 min-[720px]:gap-x-space-6">
           {cards.map((card) => (
             <li key={card.slug} className="grid">
               <CaseStudyCard card={card} />

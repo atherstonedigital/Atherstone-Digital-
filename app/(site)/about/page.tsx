@@ -93,11 +93,12 @@ export default function AboutPage() {
             <TextBlock section={page.band} headingId="band-heading" />
           </div>
           <div className="grid grid-cols-1 gap-y-space-8">
-            <Photograph photo={photos[aboutPhoto]} sizes={splitSizes} />
+            {/* The photograph and the credentials rise into place as they enter the viewport (Phase 3, item 3). */}
+            <Photograph photo={photos[aboutPhoto]} sizes={splitSizes} data-reveal="" />
             {/* The credentials as the homepage's Meet Dan sets them: a ledger, what each is on the left and what it says
                 on the right, a rule hairline between rows (Phase 2.7, step 5), with no bullet, under a label in the eyebrow style rather than a heading, so they sit with the photograph as a
                 caption-free column and every heading on the page keeps the left line. */}
-            <section aria-labelledby="credentials-heading" className="min-w-0">
+            <section data-reveal="" aria-labelledby="credentials-heading" className="min-w-0">
               <p id="credentials-heading" className="eyebrow mb-space-2 text-ink-muted">
                 {page.credentials.heading}
               </p>

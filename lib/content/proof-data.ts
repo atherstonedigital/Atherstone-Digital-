@@ -1,9 +1,16 @@
 import type { ProofData } from './types';
 
-// The homepage proof block: the three StatBlock figures with their lines, the quieter line beneath them and the online
-// store revenue chart. The Xshowhome figures, the quieter line and the chart were cleared for publication by the
-// client's written permission (Dan, 12 Nov 2026), so they are committed here and ship in every build. Values as
-// supplied on 11 Nov 2026, unrounded; the apostrophes are set typographically, as in the rest of the content.
+// The homepage proof block: the three StatBlock figures with their lines, the row of four small stats and the source
+// note beneath them, and the online store revenue chart (the hero's). The Xshowhome figures and the chart were cleared
+// for publication by the client's written permission (Dan, 12 Nov 2026), so they are committed here and ship in every
+// build. Values as supplied on 11 Nov 2026, unrounded; the apostrophes are set typographically, as in the rest of the
+// content.
+//
+// Phase 3, item 10 (Dan's brief, 2 Dec 2026): the online orders figure is the third headline figure in place of 16,193.
+// "36 to 347" set at the 96px figure size is about 430px wide, wider than a third of the container (384px at 1440), so
+// the figure is 347 and its line says where it started. 16,193 and the rest of what was one quieter paragraph (the
+// conversion rate, the hours automated and the Ranch Creative revenue) are the small stats, in this order, and the
+// paragraph's last sentence is the source note. The words are the paragraph's, rearranged; nothing new is claimed.
 //
 // next.config.mjs still swaps in lib/content/proof-data.private.ts (gitignored) when that file exists, for any future
 // figure that waits on a client's permission. It must export the same `proofData`, typed as ProofData. There is no
@@ -20,12 +27,17 @@ export const proofData: ProofData = {
       line: 'Average Google Ads ROAS across 2026 for the same retailer, with monthly spend scaled sevenfold',
     },
     {
-      figure: '16,193',
-      line: 'Product records remediated in one furniture catalogue',
+      figure: '347',
+      line: 'Online orders a month, up from 36',
     },
   ],
-  quieterLine:
-    '36 to 347 online orders a month. Conversion rate more than doubled. 120+ hours a month of manual work automated. £250k monthly revenue within six months for a home and interiors brand, via Ranch Creative. All figures from the clients’ own Shopify and ad accounts.',
+  smallStats: [
+    { figure: '16,193', line: 'Product records remediated in one furniture catalogue' },
+    { figure: 'More than 2x', line: 'Conversion rate' },
+    { figure: '120+', line: 'Hours a month of manual work automated' },
+    { figure: '£250k', line: 'Monthly revenue within six months for a home and interiors brand, via Ranch Creative' },
+  ],
+  sourceNote: 'All figures from the clients’ own Shopify and ad accounts.',
   chart: {
     title: 'Online store revenue: £6.9k in Oct 2025 to £48.8k in Oct 2026',
     source: 'Shopify analytics, xshowhome.com, Online Store channel only, pulled 9 Nov 2026',

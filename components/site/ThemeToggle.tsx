@@ -36,10 +36,11 @@ export function ThemeToggle({ className }: { className?: string }) {
         // underline 3px below, which turns brass-600 on hover and on press, as every link's does.
         'small inline-flex min-h-touch-target cursor-pointer items-center whitespace-nowrap bg-transparent p-0 font-medium text-green-700',
         'underline decoration-current decoration-1 underline-offset-[3px] hover:decoration-brass-600 active:decoration-brass-600',
-        // The press, as the Button's link form (Phase 3 review): 0.98 over 80ms on pointer-down, at once under reduced
-        // motion, so a tap answers on touch, where there is no hover.
-        '[transition:text-decoration-color_var(--duration-colour)_ease-out,transform_var(--duration-press)_ease-out]',
-        'active:scale-[0.98] motion-reduce:transition-none [-webkit-tap-highlight-color:transparent]',
+        // The press, as the Button's link form: 0.97 over 120ms on cubic-bezier(0.23, 1, 0.32, 1) on pointer-down
+        // (Phase 3, item 7 of Dan's brief, 2 Dec 2026), so a tap answers on touch, where there is no hover. No scale
+        // under reduced motion; the brass-600 underline still shows the press.
+        '[transition:text-decoration-color_var(--duration-colour)_ease-out,transform_var(--motion-press-duration)_var(--motion-ease-out)]',
+        'motion-safe:active:scale-[0.97] motion-reduce:transition-none [-webkit-tap-highlight-color:transparent]',
         className,
       )}
     >

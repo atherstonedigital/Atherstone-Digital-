@@ -19,6 +19,11 @@ import { cn } from '@/lib/utils';
 // Phase 2.7, step 5 (vary the section grammar): the eyebrow, heading and hairline stay on exactly five homepage
 // sections (The numbers, What I do, the comparison, How it works, Insights). The others keep their words and drop the
 // hairline (hairline off): the heading then sits space-8 above the content, without the rule. On by default.
+//
+// Phase 3, item 3 (Dan's brief, 2 Dec 2026): the heading block rises into place as it enters the viewport, once. It
+// carries data-reveal itself (the contract in components/site/RevealObserver.tsx), so every section that opens with one
+// reveals its heading with no work on the page's part: mark the blocks beside it, never a wrapper round it. Above the
+// fold at load it is never hidden. reveal={false} leaves the mark off, for a heading inside a block that reveals whole.
 
 export interface SectionHeadingProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'children'> {
   /** A few words, sentence case; the eyebrow style sets it uppercase. */
@@ -47,6 +52,8 @@ export interface SectionHeadingProps extends Omit<React.HTMLAttributes<HTMLDivEl
   alignWithEyebrow?: boolean;
   /** The first paragraph, in body at measure. Leave it out when the section's content follows the hairline. */
   children?: React.ReactNode;
+  /** Rise into place on entering the viewport (data-reveal, Phase 3 item 3). On by default. */
+  reveal?: boolean;
 }
 
 export function SectionHeading({
@@ -59,13 +66,14 @@ export function SectionHeading({
   ground = 'paper',
   alignWithEyebrow = false,
   hairline = true,
+  reveal = true,
   className,
   children,
   ...props
 }: SectionHeadingProps) {
   const onBand = ground === 'band';
   return (
-    <div className={cn(onBand && 'text-on-band', className)} {...props}>
+    <div data-reveal={reveal ? '' : undefined} className={cn(onBand && 'text-on-band', className)} {...props}>
       {eyebrow ? (
         <p
           className={cn(

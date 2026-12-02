@@ -3,6 +3,7 @@ import * as React from 'react';
 import { ForwardLink, LinkButton } from '@/components/brand/Button';
 import { OfferCard } from '@/components/brand/OfferCard';
 import { SectionHeading } from '@/components/brand/SectionHeading';
+import { SmallStats } from '@/components/brand/SmallStats';
 import { StatRow } from '@/components/brand/StatBlock';
 import { Testimonial } from '@/components/brand/Testimonial';
 import { AboutStrip } from '@/components/site/AboutStrip';
@@ -50,9 +51,10 @@ import { ShowroomPhoto } from './_home/ShowroomPhoto';
 //     plus space-16 above and below, its revenue chart beside the copy (Phase 2.7, step 1). Every section is a <section> in <main> holding one .wrap on the container's lines. Every two-column
 //     split starts its right column on one line, column 7 of twelve with a 24px gap (x 732 at 1440), the left column
 //     ending 24px before it, both columns top-aligned and text on the left.
-//   - Proof (brand book): the three StatBlocks in the order lib/content/proof-data.ts gives them and its quieter line
-//     beneath; the revenue chart is the hero's object (Phase 2.7, step 1). Each renders only when the data has it. Xshowhome
-//     cleared the figures, the quieter line and the chart in writing (12 Nov 2026), so every build ships them.
+//   - Proof (brand book): the three StatBlocks in the order lib/content/proof-data.ts gives them, then the row of four
+//     small stats and the source note (Phase 3, item 10); the revenue chart is the hero's object (Phase 2.7, step 1).
+//     Each renders only when the data has it. Xshowhome cleared the figures and the chart in writing (12 Nov 2026), so
+//     every build ships them.
 //   - Texture (brand book, with the owner's brief): exactly three changes of ground. The problems are a full-bleed
 //     green band (the one exception to "nothing else is filled green", approved in the brief); How it works gains the
 //     Canwell showroom photograph; Gary's testimonial gains the Xshowhome catalogue screenshot, or its stand-in. The
@@ -62,10 +64,21 @@ import { ShowroomPhoto } from './_home/ShowroomPhoto';
 //
 // Phase 2.7 (the owner's composition pass, 12 Nov 2026), one gesture per screen: the revenue chart is the hero's
 // object; three bleeds to the right edge (the hero chart, the How it works photograph, the green slab behind Dan's
-// portrait); display-2 on the three argument sections and 96px figures; eyebrow, heading and hairline on five sections
-// only, the rest changing grammar (hanging brass marks on the testimonials, a numbered ledger on the band, a ruled row
-// of sectors, a credentials ledger, ruled insight rows with dates); brass on the band's top rule and the two sets of
-// numbers; hover as colour only; the theme toggle in the footer.
+// portrait; Phase 3 kept only the photograph); display-2 on the three argument sections and 96px figures; eyebrow,
+// heading and hairline on five sections only, the rest changing grammar (hanging brass marks on the testimonials, a
+// numbered ledger on the band, a ruled row of sectors, a credentials ledger, ruled insight rows with dates); brass on
+// the band's top rule and the two sets of numbers; hover as colour only; the theme toggle in the footer.
+//
+// Phase 3 (Dan's brief, 2 Dec 2026, approved over the brand book and Phase 2.7 where they differ), the layout items:
+// the hero chart sits in its grid columns inside the container (item 8), so its gridlines and bars end on the
+// container's right line; the online orders figure is the third headline figure and the rest of the old quieter
+// paragraph is a row of four small stats with the source note under it (item 10); the catalogue screenshot beside Gary
+// is a legible crop (item 11); the slab behind Dan's portrait is gone (item 12). One bleed is left on the page, the How
+// it works photograph. The reveal markers (item 3, components/site/RevealObserver.tsx, mounted in SiteShell): every
+// SectionHeading marks itself; here data-reveal-stagger on the figure row, the small stats, the two testimonial rows
+// and the offer cards (a card row), data-reveal on the source note, All results, the offers button and the contact
+// intro; AboutStrip marks its bio, ledger and link, and data-reveal="clip" on the portrait's frame. The hero and the
+// first section are never marked, and no marked element holds another.
 //
 // The root layout writes the Organization JSON-LD; the homepage needs no other schema (plan, Structured data).
 
@@ -142,19 +155,18 @@ const articles = insights.articles.map((article) => {
 // ------------------------------------------------------------------ the page
 
 export default function HomePage() {
-  const { figures, quieterLine, chart } = proofData;
+  const { figures, smallStats, sourceNote, chart } = proofData;
   return (
     <>
-      {/* 1 Hero (Phase 2.7, step 1): the copy on columns 1 to 7, the revenue chart on 8 to 12 from 1024px, its right
-          edge bleeding to the viewport's edge, its gridlines running off the page and its bars stopping a gutter short;
-          under the copy below 1024px. The chart drops its title (kept for screen readers) and keeps its source line.
-          The section runs full width and holds the one .wrap. */}
+      {/* 1 Hero (Phase 2.7, step 1): the copy on columns 1 to 7, the revenue chart on 8 to 12 from 1024px, under the
+          copy below 1024px. Phase 3, item 8: the chart stays inside the container, its gridlines and bars ending on the
+          container's right line (no bleed, no inset). The chart drops its title (kept for screen readers) and keeps its
+          source line. The section runs full width and holds the one .wrap. */}
       <Hero
         id="hero"
         content={hero}
         headingId="hero-heading"
         wrapClassName={container}
-        asideBleed
         aside={
           chart ? (
             <Chart
@@ -174,29 +186,34 @@ export default function HomePage() {
               // From 1024px the plot is as tall as the copy beside it: the zero line level with the foot of the
               // buttons, the source line on the fact line (Phase 2.7 review).
               plotHeightLg={420}
-              barsInsetClassName="min-[1024px]:pr-gutter"
               plotBands="hero"
             />
           ) : undefined
         }
       />
 
-      {/* 2 Proof, directly under the hero: the heading, the three figures and the quieter line (where the data has
-          it; the revenue chart moved into the hero in Phase 2.7), then Gary beside the catalogue screenshot, Gemma and Luke in two
-          columns, and All results. Each business name links its case study. */}
+      {/* 2 Proof, directly under the hero: the heading, the three figures, the four small stats and the source note
+          (where the data has them; the revenue chart moved into the hero in Phase 2.7), then Gary beside the catalogue
+          screenshot, Gemma and Luke in two columns, and All results. Each business name links its case study. */}
       <Screen id="numbers" labelledBy="numbers-heading" innerClassName={flow}>
         <SectionHeading heading={proof.heading} headingId="numbers-heading" />
-        {/* The row sits straight under the heading's hairline, which serves as its top rule. */}
-        <StatRow stats={figures} rule={false} />
-        {/* The quieter line (brand book, Colour: ink-muted, in small): the small print under the figures. */}
-        {quieterLine ? (
-          <small className="small mt-space-6 block max-w-measure text-ink-muted">{quieterLine}</small>
+        {/* The row sits straight under the heading's hairline, which serves as its top rule. Its figures reveal in
+            turn (Phase 3, item 3). */}
+        <StatRow stats={figures} rule={false} data-reveal-stagger="" />
+        {/* Phase 3, item 10: the four small stats, each under its own hairline, four across from 900px, then the one
+            source note in small, ink-muted (brand book, Colour), the small print under every figure above it. */}
+        {smallStats ? <SmallStats stats={smallStats} className="mt-space-12" data-reveal-stagger="" /> : null}
+        {sourceNote ? (
+          <p data-reveal="" className="small mt-space-4 max-w-measure text-ink-muted">
+            {sourceNote}
+          </p>
         ) : null}
         {/* Gary's quote on the left half, the screenshot on the right half, on the page's one split line (x 732 at 1440),
             as Luke's quote below it and every split on the page (Polish review: on seven and five columns the
             screenshot started 102px right of Luke's quote). The quote opens on its hairline; from 900px the frame's own
             rule border is its top edge, level with that hairline. Stacked below 900px, the quote first. */}
         <div
+          data-reveal-stagger=""
           className={cn(
             'mt-space-12 grid grid-cols-1 gap-space-8',
             'min-[900px]:grid-cols-12 min-[900px]:items-start min-[900px]:gap-x-space-6',
@@ -209,7 +226,10 @@ export default function HomePage() {
           />
           <CatalogueScreenshot className="min-[900px]:col-span-6 min-[900px]:col-start-7" />
         </div>
-        <div className="mt-space-8 grid grid-cols-1 gap-space-8 min-[900px]:grid-cols-2 min-[900px]:gap-x-space-6">
+        <div
+          data-reveal-stagger=""
+          className="mt-space-8 grid grid-cols-1 gap-space-8 min-[900px]:grid-cols-2 min-[900px]:gap-x-space-6"
+        >
           {otherTestimonials.map((testimonial, index) => (
             <Testimonial
               key={testimonial.name}
@@ -221,7 +241,7 @@ export default function HomePage() {
             />
           ))}
         </div>
-        <ForwardLink link={proof.link} className="mt-space-6 justify-self-start" />
+        <ForwardLink data-reveal="" link={proof.link} className="mt-space-6 justify-self-start" />
       </Screen>
 
       {/* 3 Sound familiar? The first change of ground: the full-bleed green band under a 2px brass-600 rule, the
@@ -255,12 +275,16 @@ export default function HomePage() {
         />
         {/* Three across from 900px, one column below (Polish review: at 768 three cards about 190px wide broke their
             titles over three lines), as the StatRow stacks. */}
-        <ul className="grid grid-cols-1 gap-space-6 min-[900px]:grid-cols-3">
+        <ul data-reveal-stagger="" className="grid grid-cols-1 gap-space-6 min-[900px]:grid-cols-3">
           {offers.offers.map((offer) => (
             <OfferCard key={offer.id} as="li" offer={offer} />
           ))}
         </ul>
-        <LinkButton link={offers.cta} className="mt-space-8 justify-self-start max-[719px]:justify-self-stretch" />
+        <LinkButton
+          data-reveal=""
+          link={offers.cta}
+          className="mt-space-8 justify-self-start max-[719px]:justify-self-stretch"
+        />
       </Screen>
 
       {/* 5 Agency, in-house, or a director. The table is its own labelled section, so the frame takes no label. */}
@@ -269,7 +293,8 @@ export default function HomePage() {
       </Screen>
 
       {/* 6 How it works: the four steps on the left half; the Canwell showroom fills the right half of the viewport
-          from the container's midline to its edge, as tall as the steps (Phase 2.7, step 3a: the second bleed). */}
+          from the container's midline to its edge, as tall as the steps (Phase 2.7, step 3a; since Phase 3 the one
+          bleed on the page). */}
       <Screen id="how-it-works" labelledBy="how-it-works-heading" className="overflow-x-clip" innerClassName={flow}>
         <Steps
           as="div"
@@ -294,13 +319,13 @@ export default function HomePage() {
       </Screen>
 
       {/* 8 Meet Dan: the strip is its own labelled section. Its columns meet on the page's split line (24px apart). The
-          regraded portrait stands on the green slab, which runs to the viewport's edge (Phase 2.7, step 3b: the third
-          bleed). */}
-      <Screen id="about" className="overflow-x-clip" innerClassName={flow}>
+          portrait keeps its band-green grade (Phase 2.7, step 3b); the slab that stood behind it, bleeding to the
+          viewport's edge, is gone (Phase 3, item 12), so the portrait is a square on the container's lines. */}
+      <Screen id="about" innerClassName={flow}>
         <AboutStrip
           content={meetDan}
           headingId="about-heading"
-          slab
+          greenPortrait
           hairline={false}
           className="min-[720px]:gap-x-space-6"
         />
@@ -337,7 +362,9 @@ export default function HomePage() {
               heading={contactSection.heading}
               headingId="contact-heading"
             />
-            <p className="body-lg max-w-measure-lg">{contactSection.intro}</p>
+            <p data-reveal="" className="body-lg max-w-measure-lg">
+              {contactSection.intro}
+            </p>
             <DirectLines ground="band" className="mt-space-8" />
           </div>
           <ContactForm ground="band" labelledBy="contact-heading" />

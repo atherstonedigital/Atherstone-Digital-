@@ -148,7 +148,8 @@ export function ResultsFilter({ cards, sectors, problems, labels, params, classN
       </p>
 
       {shown.length ? (
-        <ul className="grid grid-cols-1 gap-space-6 min-[720px]:grid-cols-2 min-[720px]:gap-x-space-6">
+        // The cards rise into place in turn, as on the unfiltered list (Phase 3, item 3).
+        <ul data-reveal-stagger="" className="grid grid-cols-1 gap-space-6 min-[720px]:grid-cols-2 min-[720px]:gap-x-space-6">
           {shown.map((card) => (
             <li key={card.slug} className="grid">
               <CaseStudyCard card={card} />

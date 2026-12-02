@@ -6,13 +6,20 @@
 //
 // Screenshots (the Xshowhome catalogue screenshot beside Gary's testimonial): save the PNG as
 // public/images/xshowhome-catalogue.png, as the brief asks, or straight into assets/screenshots/. The script moves a PNG
-// it finds in public/images/ into assets/screenshots/, so the raw file never ships, then writes WebP renditions at 800,
-// 1200 and 1600 wide (no grade, no crop, the same 150kb budget) and the manifest lib/screenshots.json, which
+// it finds in public/images/ into assets/screenshots/, so the raw file never ships, then cuts each of the screenshot's
+// crops (SCREENSHOTS below, in the file's own pixels) and writes WebP renditions of each at 800, 1200 and 1600 wide,
+// never upscaled (no grade, the same 150kb budget), and the manifest lib/screenshots.json, which
 // app/(site)/_home/CatalogueScreenshot.tsx reads at build. Xshowhome cleared the screenshot in writing (Dan, 12 Nov
 // 2026), so the renditions and the manifest are committed; the original stays local in assets/screenshots/, like the
 // photographs.
 //
-//   node scripts/images.mjs   (npm run images)
+// Phase 3, item 11 (Dan's brief, 2 Dec 2026): the homepage showed the whole 1440 by 1080 page at 588px, so its text was
+// about 6px and could not be read. It now shows two crops of it, each sized so the text renders at about the size it
+// had on xshowhome.com: a wide one (the filters and the first product) for screens from 520px and a narrow one (the
+// product type list alone) for phones.
+//
+//   node scripts/images.mjs   (npm run images): everything
+//   node scripts/images.mjs screenshots   only the parts named (photographs, screenshots, portraits)
 //
 // Rules it enforces:
 //   - Only the client's own photographs, listed in SOURCES below with their crops and alt text. A file in assets/photos/
@@ -25,25 +32,26 @@
 //     rendition up to 1600 wide that cannot fit stops the run; a wider one that cannot fit is left out and reported, so
 //     the 1600 rendition is then the largest served.
 //
-// Dan's portrait (Phase 2.7, step 3b): the homepage's Meet Dan sets the portrait on a green slab, so its black
-// background is tinted toward the slab's green and photo and slab read as one object. The source is Dan's own
+// Dan's portrait (Phase 2.7, step 3b): the homepage's Meet Dan shows the portrait with its black background tinted to
+// the band green. Phase 2.7 stood it on a green slab of that colour; Phase 3 (item 12, Dan's brief, 2 Dec 2026) removed
+// the slab and kept the green portrait, now framed by a rule on all four edges. The source is Dan's own
 // photograph, public/dan-le-gresley-shopify-ecommerce-consultant.png, which is in git, so this part always runs. It is
 // cropped square as before (670px at x 354, y 28), then only the background's shadows move: each pixel is blended
-// toward the slab's colour by a luminance mask, fully at luminance 8 of 255 and below, easing to nothing at 22, so the
+// toward band's colour by a luminance mask, fully at luminance 8 of 255 and below, easing to nothing at 22, so the
 // black T-shirt (about 23) stays black. The mask only reaches dark pixels joined to the frame's edge by others (a
 // flood fill from the top, left and right edges: 10 or less, or 18 or less where the neighbourhood is quiet, which
 // takes in the soft grey backdrop down the left edge but not a seam in the shirt), so a shadow inside the face or the shirt, the open mouth, a nostril, the inside
 // of the collar, is never tinted. The anti-aliased edge of the head and shoulders is the one exception: within 2px of
 // the background the fade runs on to luminance 40, so the cut-out edge blends into the green instead of leaving a dark
 // ring round the head. The mask is feathered by a 1.5px blur so the edge stays soft, and peaks at full strength, so the
-// filled background is the slab's colour exactly. sharp's tint() keeps each pixel's luminance, so it cannot lift a
+// filled background is band's colour exactly. sharp's tint() keeps each pixel's luminance, so it cannot lift a
 // black background, and a multiply layer leaves black black; the mask can. The face is untouched: the run measures a
 // box over the forehead, eyes, nose and cheeks, one over the mouth and one over the black T-shirt, before and after the
 // grade, and stops if any box's mean channel difference passes 0.5 of 255.
 //
-// Two grades, one per theme, because the slab is bg-band and band is two colours: toward band's light value (#163a2c,
-// the same as green-900's, as the brief asks) for the light theme, and toward band's dark value for the dark theme, so
-// the photograph's ground equals the slab in both. The colours are read from lib/design/tokens.ts (colorValues), never
+// Two grades, one per theme, because band is two colours: toward band's light value (#163a2c, the same as green-900's,
+// as the brief asks) for the light theme, and toward band's dark value for the dark theme, so the photograph's ground
+// is the green of the homepage's two bands in both. The colours are read from lib/design/tokens.ts (colorValues), never
 // written here. Output: public/images/dan-le-gresley-portrait-green-670.webp and
 // dan-le-gresley-portrait-green-dark-670.webp, their placeholders, and lib/portraits.json, which
 // components/site/AboutStrip.tsx reads. The ungraded portrait (public/dan-le-gresley-portrait.webp) stays for the About
@@ -115,20 +123,41 @@ const SOURCES = {
 };
 
 /**
- * The screenshots, each rendered at its own ratio. The key names it in lib/screenshots.json. The alt text says what the
- * screenshot shows. The Shopify admin is not reachable from the build machine, so the screenshot is the live storefront:
- * the xshowhome.com furniture collection, captured 12 Nov 2026 at 1440 by 1080 (2x), with the product type filter open.
+ * The screenshots and their crops, each crop rendered at its own ratio. The key names a crop in lib/screenshots.json.
+ * The alt text says what the crop shows. The Shopify admin is not reachable from the build machine, so the screenshot
+ * is the live storefront: the xshowhome.com furniture collection, captured 12 Nov 2026 at 1440 by 1080 CSS px at 2x
+ * (2880 by 2160), with the product type filter open.
+ *
+ * The crops are in the file's pixels, twice the CSS px of the capture, and each edge falls in the page's own white
+ * space, never through a line of text or a product (Phase 3, item 11; checked on the homepage at 1440 and 390):
+ *   - wide, CSS x 16 to 616 and y 372 to 838: the price, colour and product type filters with the first five types
+ *     and their counts, the product count and the first product. On the homepage it fills half the container, 588px
+ *     at 1440, so its text renders at 98% of its size on xshowhome.com (about 14px). Its 1200 rendition covers 2x.
+ *   - narrow, CSS x 16 to 336 and y 622 to 937: the product type list alone, eight types and their counts. Phones show
+ *     it at the container's width (358px at 390), 112% of its size on the site; its 640 rendition is 1.8x there.
+ * One alt text for both, since a <picture> has one img: it says what the two crops share.
  */
+const SCREENSHOT_ALT =
+  'The product type filter on the xshowhome.com furniture collection, each category listed with its product count';
 const SCREENSHOTS = {
-  'xshowhome-catalogue.png': {
-    key: 'xshowhomeCatalogue',
-    name: 'xshowhome-catalogue',
-    alt: 'The furniture collection on xshowhome.com, with the product type filter open and each category listed with its product count',
-  },
+  'xshowhome-catalogue.png': [
+    {
+      key: 'xshowhomeCatalogue',
+      name: 'xshowhome-catalogue',
+      crop: { left: 32, top: 744, width: 1200, height: 932 },
+      alt: SCREENSHOT_ALT,
+    },
+    {
+      key: 'xshowhomeCatalogueNarrow',
+      name: 'xshowhome-catalogue-narrow',
+      crop: { left: 32, top: 1244, width: 640, height: 630 },
+      alt: SCREENSHOT_ALT,
+    },
+  ],
 };
 
 /**
- * Dan's portrait for the homepage slab: the square crop of his own photograph, its shadows tinted toward the slab's
+ * Dan's portrait for the homepage's Meet Dan: the square crop of his own photograph, its shadows tinted toward band's
  * colour, once per theme. face, mouth and shirt are the boxes (in the crop's pixels) that must come through the grade
  * unchanged. Each grade names the colorValues token and theme it blends toward.
  */
@@ -208,7 +237,7 @@ async function gradedCrop(file, crop) {
 
 /** Widths up to this must fit the budget; wider renditions are optional. */
 const REQUIRED_UP_TO = 1600;
-/** A screenshot is set at most about 590px wide, so its 1200 rendition covers a 2x screen; 1600 is optional. */
+/** A screenshot is set at most about 590px wide, so a 1200 rendition covers a 2x screen; 1600 is optional. */
 const SCREENSHOT_REQUIRED_UP_TO = 1200;
 
 /** One WebP rendition under the budget, the quality stepping down until it fits; null for an optional width that cannot. */
@@ -376,9 +405,10 @@ async function photographs() {
   console.log(`wrote ${path.relative(root, manifestFile)} (${entries.length} photographs)`);
 }
 
-/** A screenshot at its own size, as raw pixels on white (a PNG's transparency would show the page through). */
-async function flatScreenshot(file) {
+/** A crop of a screenshot, as raw pixels on white (a PNG's transparency would show the page through). */
+async function flatScreenshot(file, crop) {
   const { data, info } = await sharp(file)
+    .extract(crop)
     .flatten({ background: { r: 255, g: 255, b: 255 } })
     .toColourspace('srgb')
     .raw()
@@ -387,13 +417,13 @@ async function flatScreenshot(file) {
 }
 
 /**
- * The screenshots: a PNG dropped in public/images/ moves to assets/screenshots/ (so it never ships raw), then each
- * listed screenshot becomes WebP renditions and an entry in lib/screenshots.json. A screenshot that is not
- * there loses its renditions and its entry, so the page falls back to the stand-in.
+ * The screenshots: a PNG dropped in public/images/ moves to assets/screenshots/ (so it never ships raw), then each crop
+ * of each listed screenshot becomes WebP renditions and an entry in lib/screenshots.json. A screenshot that is not
+ * there loses its renditions and its entries, so the page falls back to the stand-in.
  */
 async function screenshots() {
   const entries = {};
-  for (const [file, spec] of Object.entries(SCREENSHOTS)) {
+  for (const [file, specs] of Object.entries(SCREENSHOTS)) {
     const dropped = path.join(outDir, file);
     const input = path.join(screenshotDir, file);
     if (fs.existsSync(dropped)) {
@@ -402,24 +432,32 @@ async function screenshots() {
       console.log(`moved public/images/${file} to assets/screenshots/${file}, so the raw PNG never ships`);
     }
     if (!fs.existsSync(input)) {
-      clearOld(spec.name);
+      for (const spec of specs) clearOld(spec.name);
       console.log(`${file}: not in assets/screenshots/, so the page shows its stand-in`);
       continue;
     }
     const meta = await sharp(input).metadata();
-    const flat = await flatScreenshot(input);
-    console.log(`${file} -> ${spec.name} (${meta.width}x${meta.height}, its own ratio, no grade, no crop)`);
-    const out = await writeRenditions(spec, flat, meta.width, SCREENSHOT_WIDTHS, SCREENSHOT_REQUIRED_UP_TO);
-    const largest = out.renditions[out.renditions.length - 1];
-    entries[spec.key] = {
-      src: largest.src,
-      srcSet: out.renditions.map((r) => `${r.src} ${r.width}w`).join(', '),
-      widths: out.renditions.map((r) => r.width),
-      width: largest.width,
-      height: largest.height,
-      blurDataURL: out.placeholder.dataUrl,
-      alt: spec.alt,
-    };
+    for (const spec of specs) {
+      const { crop } = spec;
+      if (crop.left < 0 || crop.top < 0 || crop.left + crop.width > meta.width || crop.top + crop.height > meta.height) {
+        throw new Error(`The ${spec.name} crop runs off ${file} (${meta.width}x${meta.height}).`);
+      }
+      const flat = await flatScreenshot(input, crop);
+      console.log(
+        `${file} (${meta.width}x${meta.height}) -> ${spec.name} (crop ${crop.width}x${crop.height} at ${crop.left},${crop.top}, no grade)`,
+      );
+      const out = await writeRenditions(spec, flat, crop.width, SCREENSHOT_WIDTHS, SCREENSHOT_REQUIRED_UP_TO);
+      const largest = out.renditions[out.renditions.length - 1];
+      entries[spec.key] = {
+        src: largest.src,
+        srcSet: out.renditions.map((r) => `${r.src} ${r.width}w`).join(', '),
+        widths: out.renditions.map((r) => r.width),
+        width: largest.width,
+        height: largest.height,
+        blurDataURL: out.placeholder.dataUrl,
+        alt: spec.alt,
+      };
+    }
   }
   if (Object.keys(entries).length) {
     fs.writeFileSync(screenshotManifestFile, `${JSON.stringify(entries, null, 2)}\n`);
@@ -454,7 +492,7 @@ function meanDifference(a, b, raw, box) {
   return sum / count;
 }
 
-/** Dan's portrait: the square crop, its shadows blended toward the slab's colour once per theme, and lib/portraits.json. */
+/** Dan's portrait: the square crop, its shadows blended toward band's colour once per theme, and lib/portraits.json. */
 async function portraits() {
   const entries = {};
   for (const [file, spec] of Object.entries(PORTRAITS)) {
@@ -589,10 +627,16 @@ async function portraits() {
   console.log(`wrote ${path.relative(root, portraitManifestFile)}`);
 }
 
+/** The parts of the run, by the names the command line takes. */
+const PARTS = { photographs, screenshots, portraits };
+
 async function main() {
-  await photographs();
-  await screenshots();
-  await portraits();
+  const named = process.argv.slice(2);
+  const unknown = named.filter((part) => !PARTS[part]);
+  if (unknown.length) throw new Error(`Unknown part ${unknown.join(', ')}: name photographs, screenshots or portraits.`);
+  for (const [part, run] of Object.entries(PARTS)) {
+    if (named.length === 0 || named.includes(part)) await run();
+  }
 }
 
 main().catch((error) => {

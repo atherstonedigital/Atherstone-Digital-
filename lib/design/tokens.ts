@@ -108,7 +108,7 @@ export const typeStyles = {
   'heading-1': { family: 'display', fontSize: '32px', lineHeight: '1.15', fontWeight: 500 },
   quote: { family: 'display', fontSize: '24px', lineHeight: '1.35', fontWeight: 400, fontStyle: 'italic' },
   'heading-2': { family: 'sans', fontSize: '22px', lineHeight: '1.3', fontWeight: 600 },
-  eyebrow: { family: 'sans', fontSize: '12px', lineHeight: '1.2', fontWeight: 600, letterSpacing: '0.08em' },
+  eyebrow: { family: 'sans', fontSize: '14px', lineHeight: '1.2', fontWeight: 600, letterSpacing: '0.08em' },
   'body-lg': { family: 'sans', fontSize: '19px', lineHeight: '1.5', fontWeight: 400 },
   body: { family: 'sans', fontSize: '16px', lineHeight: '1.55', fontWeight: 400 },
   small: { family: 'sans', fontSize: '14px', lineHeight: '1.5', fontWeight: 400 },

@@ -146,10 +146,11 @@ body {
 
 /* ------------------------------------------------------------------ the hover layer and motion rules */
 /* The interaction group's section (Phase 2.4 steps 10, 11, 12 and 14). The hover layer itself lives with the
-   components that answer: the linked card's lift, border and photo zoom in components/brand/LinkedCard.tsx, the
-   buttons' 0.98 press in components/ui/button.tsx, the text link's 1px to 2px underline in components/brand/Button.tsx,
-   the hero's entrance in components/site/Hero.tsx and the drawer's spring in components/site/DrawerGesture.tsx. What
-   is page-wide sits here. */
+   components that answer: the linked card's border in components/brand/LinkedCard.tsx, the buttons' press in
+   components/ui/button.tsx, the text link's underline in components/brand/Button.tsx, the offer card's arrow and press
+   in components/brand/OfferCard.tsx and the drawer's spring in components/site/DrawerGesture.tsx. What is page-wide
+   sits here, and so does the Phase 3 motion below (the hero's entrance, the chart's bars, the scroll reveal and the
+   dropdowns), since keyframes can only live in a stylesheet. */
 
 /* Cursor pointer on everything clickable (brand book, the hover layer). :where() keeps it at no specificity, so a
    component's own cursor-default (a disabled or sending button) still wins. Links with an href already have it. */
@@ -182,6 +183,177 @@ body {
       0.996, 0.998, 0.999, 0.999, 1
     );
   }
+}
+
+/* ------------------------------------------------------------------ Phase 3 motion (Dan's brief, 2 Dec 2026) */
+/* Dan approved this brief over the brand book ("animate colour, the press and the drawer, nothing else") and over
+   Phase 2.7 where they differ: scroll reveals, a dropdown shadow and an arrow that moves on hover. Its rules hold for
+   everything here: transform, opacity and clip-path only; one easing, cubic-bezier(0.23, 1, 0.32, 1), a strong ease
+   out; everything runs once; nothing loops and no number counts. Every animation sits inside
+   prefers-reduced-motion: no-preference, so under reduce the page is at rest from the first paint and nothing is ever
+   hidden. These are motion values, not generated tokens (as --motion-spring above): the press's 120ms replaces the
+   duration-press token (80ms) for the buttons and the offer card. */
+:root {
+  --motion-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  /* Item 7: every button presses to 0.97 over 120ms; item 6: the offer card to 0.99 over the same. */
+  --motion-press-duration: 120ms;
+}
+
+/* Item 5: the nav dropdown's soft shadow, from tokens only (no hex). Ink at 18% under the panel in the light theme. In
+   the dark theme ink is the light colour, so its shadow would glow: the dark theme takes paper, the darkest token,
+   instead, which reads as depth where the panel hangs over a raised panel, the band or a chart. */
+:root,
+[data-theme="light"] {
+  --shadow-dropdown: 0 8px 24px -8px color-mix(in srgb, var(--ink) 18%, transparent);
+}
+[data-theme="dark"] {
+  --shadow-dropdown: 0 8px 24px -8px color-mix(in srgb, var(--paper) 90%, transparent);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --shadow-dropdown: 0 8px 24px -8px color-mix(in srgb, var(--paper) 90%, transparent);
+  }
+}
+
+/* From opacity 0 and 8px down to rest: the hero's steps and every revealed block. No to-keyframe, so each ends on its
+   own resting values. */
+@keyframes motion-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes motion-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Item 2: a bar grows from the zero line. */
+@keyframes motion-bar-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/* Item 4: a photograph uncovers from its top edge down. */
+@keyframes motion-clip {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* Item 5: the dropdown panel grows from its top-left corner, and shrinks back to it on the way out. */
+@keyframes motion-panel-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+@keyframes motion-panel-out {
+  to {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Item 1: the hero's entrance (components/site/Hero.tsx), CSS from the first paint, no JavaScript. The eyebrow, the
+     H1, the standfirst, then the buttons with the fact line under them, 400ms each, 60ms apart, from opacity 0 and
+     8px down. fill-mode both holds the start through each delay. Only a hero that enters (data-enter) moves. */
+  .hero[data-enter] [data-hero-step] {
+    animation: motion-rise 400ms var(--motion-ease-out) both;
+  }
+  .hero[data-enter] [data-hero-step="1"] {
+    animation-delay: 60ms;
+  }
+  .hero[data-enter] [data-hero-step="2"] {
+    animation-delay: 120ms;
+  }
+  .hero[data-enter] [data-hero-step="3"] {
+    animation-delay: 180ms;
+  }
+
+  /* Item 2: the hero chart's bars (components/site/Chart.tsx) grow from the zero line, scaleY from the foot of each
+     bar's own box, 500ms each, 25ms apart in month order from 120ms, once the copy has begun. A printed value fades in
+     over 250ms from 300ms into its bar, when the ease has brought the bar to 99% of its height, so it follows its bar
+     and the last bar (Oct 26) and its £48.8k finish last (the label at 1245ms). --bar-i is the bar's index. Both plot
+     heights the chart draws animate; only the one on screen is seen, so a window resized across 1024px grows the
+     other drawing's bars as it appears (a height change, such as a phone's address bar, never restarts them).
+     Fill-mode backwards holds each bar at 0 through its delay and lets it go at the end, so a finished bar is plain
+     svg again. */
+  .hero[data-enter] [data-chart-bar] {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: motion-bar-grow 500ms var(--motion-ease-out) backwards;
+    animation-delay: calc(120ms + var(--bar-i, 0) * 25ms);
+  }
+  .hero[data-enter] [data-chart-value] {
+    animation: motion-fade 250ms var(--motion-ease-out) backwards;
+    animation-delay: calc(420ms + var(--bar-i, 0) * 25ms);
+  }
+}
+
+/* Items 3 and 4: the scroll reveal. components/site/RevealObserver.tsx (one IntersectionObserver, mounted once in the
+   site shell) gives a marked element data-reveal-state: pending when it first sees it below the viewport, then in when
+   it enters, once. Only pending hides anything, and only on a screen with motion allowed: without JavaScript, under
+   reduced motion, in print, or above the fold at load, nothing is ever hidden.
+     data-reveal           a block: opacity and an 8px rise, 500ms.
+     data-reveal-stagger   a list or row: each direct child the same, 50ms after the one before (capped at the tenth).
+     data-reveal="clip"    a photograph: clip-path from inset(0 0 100% 0) to inset(0), 600ms.
+   fill-mode backwards, never forwards: once a block is at rest nothing holds its transform, so a card's press still
+   answers. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-reveal]:not([data-reveal="clip"])[data-reveal-state="pending"],
+  [data-reveal-stagger][data-reveal-state="pending"] > * {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  [data-reveal="clip"][data-reveal-state="pending"] {
+    clip-path: inset(0 0 100% 0);
+  }
+
+  [data-reveal]:not([data-reveal="clip"])[data-reveal-state="in"],
+  [data-reveal-stagger][data-reveal-state="in"] > * {
+    animation: motion-rise 500ms var(--motion-ease-out) backwards;
+    animation-delay: calc(var(--reveal-i, 0) * 50ms);
+  }
+  [data-reveal="clip"][data-reveal-state="in"] {
+    animation: motion-clip 600ms var(--motion-ease-out) backwards;
+  }
+}
+
+/* A stagger's order, read from the child's place in its list; the tenth and later share the last delay. */
+[data-reveal-stagger] > :nth-child(2) {
+  --reveal-i: 1;
+}
+[data-reveal-stagger] > :nth-child(3) {
+  --reveal-i: 2;
+}
+[data-reveal-stagger] > :nth-child(4) {
+  --reveal-i: 3;
+}
+[data-reveal-stagger] > :nth-child(5) {
+  --reveal-i: 4;
+}
+[data-reveal-stagger] > :nth-child(6) {
+  --reveal-i: 5;
+}
+[data-reveal-stagger] > :nth-child(7) {
+  --reveal-i: 6;
+}
+[data-reveal-stagger] > :nth-child(8) {
+  --reveal-i: 7;
+}
+[data-reveal-stagger] > :nth-child(9) {
+  --reveal-i: 8;
+}
+[data-reveal-stagger] > :nth-child(n + 10) {
+  --reveal-i: 9;
 }
 
 /* ------------------------------------------------------------------ the scorecard print (/scorecard/print) */

@@ -101,7 +101,8 @@ export function InsightCards({
       {showHeading && content.heading ? (
         <SectionHeading as={headingLevel} eyebrow={content.eyebrow} heading={content.heading} headingId={titleId} />
       ) : null}
-      <ul className={cn('grid', listLayout[layout])}>
+      {/* The rows rise into place in turn, 50ms apart, as the list enters the viewport (Phase 3, item 3). */}
+      <ul data-reveal-stagger="" className={cn('grid', listLayout[layout])}>
         {content.articles.map((article) => (
           <li key={article.slug} className={cn('flex', itemLayout[layout])}>
             {/* The date, then the tag, then the title, as they read: "20 Nov 2025, Furniture, Shopify Standard...". */}

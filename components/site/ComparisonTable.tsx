@@ -62,8 +62,9 @@ export function ComparisonTable({
         />
       ) : null}
 
-      {/* The wrapper is the stacking context below 720px: a flex column the cells are ordered in. */}
-      <div className="mb-space-6 flex flex-col min-[720px]:block">
+      {/* The wrapper is the stacking context below 720px: a flex column the cells are ordered in. It rises into place
+          as a block when it enters the viewport, as the note and the link under it do (Phase 3, item 3). */}
+      <div data-reveal="" className="mb-space-6 flex flex-col min-[720px]:block">
         <table role="table" className="contents min-[720px]:table min-[720px]:w-full min-[720px]:table-fixed min-[720px]:border-collapse">
           <caption className="sr-only">{caption}</caption>
           {/* 34, 34 and 32% from 720px (Phase 1); not rendered below, where it would leave an empty box. */}
@@ -114,8 +115,12 @@ export function ComparisonTable({
         </table>
       </div>
 
-      {note ? <p className="body mb-space-2 max-w-measure">{note}</p> : null}
-      {link ? <ForwardLink link={link} className="justify-self-start" /> : null}
+      {note ? (
+        <p data-reveal="" className="body mb-space-2 max-w-measure">
+          {note}
+        </p>
+      ) : null}
+      {link ? <ForwardLink data-reveal="" link={link} className="justify-self-start" /> : null}
     </Root>
   );
 }

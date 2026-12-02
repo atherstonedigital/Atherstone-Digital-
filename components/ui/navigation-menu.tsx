@@ -11,8 +11,8 @@ import { cn } from '@/lib/utils';
 //
 // Two shadcn parts are left out. NavigationMenuViewport renders every panel in one shared box that animates its width
 // and height, and NavigationMenuIndicator slides a marker by animating width and position: both animate layout
-// properties, which the brand forbids. Without a viewport, Radix renders each panel in place, so it hangs under its
-// own trigger, as Phase 1's did.
+// properties, which the brand forbids (and Dan's Phase 3 brief keeps to transform, opacity and clip-path). Without a
+// viewport, Radix renders each panel in place, so it hangs under its own trigger, as Phase 1's did.
 
 const NavigationMenu = React.forwardRef<
   React.ElementRef<typeof NavigationMenuPrimitive.Root>,
@@ -59,7 +59,8 @@ NavigationMenuItem.displayName = NavigationMenuPrimitive.Item.displayName;
  * States). The brass rule comes after hover in the stylesheet, so it holds on hover.
  */
 const navigationMenuTriggerStyle = cva([
-  'button inline-flex min-h-touch-target cursor-pointer items-center gap-space-1 whitespace-nowrap bg-transparent p-0 font-medium text-ink',
+  // A 44px target both ways: min-w-touch-target holds "About" (43px of text) to 44 (Phase 3, item 13).
+  'button inline-flex min-h-touch-target min-w-touch-target cursor-pointer items-center justify-center gap-space-1 whitespace-nowrap bg-transparent p-0 font-medium text-ink',
   'underline decoration-transparent decoration-1 underline-offset-[3px]',
   // The underline draws on hover and on press, so a tap answers on touch (Phase 3 review).
   'transition-[text-decoration-color] duration-colour ease-out hover:decoration-brass-600 active:decoration-brass-600 motion-reduce:transition-none',
@@ -85,10 +86,20 @@ const NavigationMenuContent = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <NavigationMenuPrimitive.Content
     ref={ref}
-    // The dropdown panel: paper-raised, a rule border, radius-0, no shadow, as wide as its longest link. Its top edge
-    // sits on the bottom of the item, so in the nav bar it hangs from the bar's own hairline. No enter or exit motion.
+    // The dropdown panel: paper-raised, a rule border, radius-0, as wide as its longest link. Its top edge sits on the
+    // bottom of the item, so in the nav bar it hangs from the bar's own hairline.
+    //
+    // Phase 3, item 5 (Dan's brief, 2 Dec 2026, approved over the brand book's no-shadow and no-motion rules): a soft
+    // shadow (--shadow-dropdown in app/globals.css, from the ink and paper tokens), and the panel grows in from its
+    // top-left corner, opacity from 0 and scale from 0.97, over 150ms, and shrinks back over 100ms, on
+    // cubic-bezier(0.23, 1, 0.32, 1). Radix keeps the closing panel mounted until its exit animation ends (Presence
+    // reads the animation on data-state closed), and the out keyframes fill forwards, so it never flashes back before it
+    // goes. Transform and opacity only, inside motion-safe: under reduced motion it opens and closes at once.
     className={cn(
       'absolute left-0 top-full z-dropdown w-max border border-rule bg-paper-raised py-space-2 text-ink',
+      'origin-top-left [box-shadow:var(--shadow-dropdown)]',
+      'motion-safe:data-[state=open]:animate-[motion-panel-in_150ms_var(--motion-ease-out)]',
+      'motion-safe:data-[state=closed]:animate-[motion-panel-out_100ms_var(--motion-ease-out)_forwards]',
       className,
     )}
     {...props}

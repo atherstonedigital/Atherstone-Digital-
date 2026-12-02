@@ -18,7 +18,7 @@ function familyName(family: TypeDoc['family']) {
 
 function sizeValue(doc: TypeDoc) {
   const steps = doc.addition?.steps;
-  if (!steps) return doc.fontSize;
+  if (!steps) return doc.addition?.wasFontSize ? `${doc.fontSize} (was ${doc.addition.wasFontSize})` : doc.fontSize;
   return steps
     .map((step) => (step.minWidth ? `${step.fontSize} from ${step.minWidth}px` : step.fontSize))
     .join(', ');

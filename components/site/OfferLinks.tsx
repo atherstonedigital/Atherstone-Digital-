@@ -32,7 +32,8 @@ export function OtherOffers({ ids, headingId }: { ids: OfferId[]; headingId: str
   return (
     <section aria-labelledby={headingId} className="min-w-0">
       <SectionHeading eyebrow={otherOffersCopy.eyebrow} heading={otherOffersCopy.heading} headingId={headingId} />
-      <ul className="grid grid-cols-1 gap-space-6 min-[720px]:grid-cols-2 min-[720px]:gap-x-space-6">
+      {/* The cards rise into place in turn, 50ms apart, as the row enters the viewport (Phase 3, item 3). */}
+      <ul data-reveal-stagger="" className="grid grid-cols-1 gap-space-6 min-[720px]:grid-cols-2 min-[720px]:gap-x-space-6">
         {items.map((offer) => (
           <OfferCard key={offer.id} as="li" offer={offer} headingLevel="h3" />
         ))}
@@ -55,7 +56,7 @@ export function CaseStudyLinks({ slugs, headingId }: { slugs: readonly string[];
   return (
     <section aria-labelledby={headingId} className="min-w-0">
       <SectionHeading heading={resultsIndexPage.label} headingId={headingId} />
-      <ul className="grid grid-cols-1 gap-space-6 min-[720px]:grid-cols-2 min-[720px]:gap-x-space-6">
+      <ul data-reveal-stagger="" className="grid grid-cols-1 gap-space-6 min-[720px]:grid-cols-2 min-[720px]:gap-x-space-6">
         {items.map(({ caseStudy, summary }) => (
           <li key={caseStudy.slug} className="grid">
             <NextLink href={caseStudy.href} className={cn(linkedCardClasses, 'grid content-start gap-y-space-2')}>
@@ -66,7 +67,7 @@ export function CaseStudyLinks({ slugs, headingId }: { slugs: readonly string[];
           </li>
         ))}
       </ul>
-      <ForwardLink link={proof.link} className="mt-space-4" />
+      <ForwardLink data-reveal="" link={proof.link} className="mt-space-4" />
     </section>
   );
 }

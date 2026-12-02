@@ -58,13 +58,20 @@ export default function ContactPage() {
 
           <section aria-labelledby="call-heading" className="min-w-0">
             <SectionHeading heading={page.calendly.heading} headingId="call-heading" />
-            <LinkButton link={booking} className="w-full min-[720px]:w-auto" />
-            {/* Direct lines as ledger rows (components/site/DirectLines.tsx), as the homepage contact band sets them. */}
-            <DirectLines className="mt-space-8" />
+            {/* The button and the direct lines rise into place as one block below the fold (Phase 3, item 3). */}
+            <div data-reveal="">
+              <LinkButton link={booking} className="w-full min-[720px]:w-auto" />
+              {/* Direct lines as ledger rows (components/site/DirectLines.tsx), as the homepage contact band sets them. */}
+              <DirectLines className="mt-space-8" />
+            </div>
           </section>
         </div>
 
-        <ContactForm labelledBy="page-heading" endpoint="/contact/thank-you" className="min-w-0" />
+        {/* Below the fold on a phone, the form rises into place (Phase 3, item 3); beside the head from 900px it is in
+            view at load, so it is never hidden there. */}
+        <div data-reveal="" className="min-w-0">
+          <ContactForm labelledBy="page-heading" endpoint="/contact/thank-you" />
+        </div>
       </div>
     </Screen>
   );

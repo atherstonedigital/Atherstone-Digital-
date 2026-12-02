@@ -31,8 +31,18 @@ const sizes = [
   'calc(100vw - 32px)',
 ].join(', ');
 
-/** Filling the right half of the viewport from 900px: 50vw wide (taller boxes crop its sides). */
-const fillSizes = ['(min-width: 900px) 50vw', '(min-width: 720px) calc(100vw - 48px)', 'calc(100vw - 32px)'].join(', ');
+/**
+ * Filling the right half of the viewport from 900px. The box is 50vw wide and as tall as the four steps, and object-fit
+ * cover scales the 3:2 photograph to the box's height, so it draws wider than the box: about 770 to 805px from 900px
+ * until 50vw passes 810px, at about 1620px (measured in Phase 3, item 9, on the built export). Hence 810px there, 50vw
+ * above.
+ */
+const fillSizes = [
+  '(min-width: 1620px) 50vw',
+  '(min-width: 900px) 810px',
+  '(min-width: 720px) calc(100vw - 48px)',
+  'calc(100vw - 32px)',
+].join(', ');
 
 export function ShowroomPhoto({ fill = false, className }: { fill?: boolean; className?: string }) {
   const photo = photos.canwellShowroom;
@@ -50,6 +60,8 @@ export function ShowroomPhoto({ fill = false, className }: { fill?: boolean; cla
   return (
     <img
       {...props}
+      // The photograph uncovers from its top edge down as it enters the viewport, 600ms, once (Phase 3, item 4).
+      data-reveal="clip"
       alt={photo.alt}
       srcSet={photo.srcSet}
       sizes={imageSizes}

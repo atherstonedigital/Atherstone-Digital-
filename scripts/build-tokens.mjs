@@ -195,8 +195,21 @@ for (const style of additions.type?.styles ?? []) {
   );
 }
 
+// An approved fontSize replaces tokens.json's size outright (Phase 3 took the eyebrow from 12px to 14px); brandFontSize
+// keeps tokens.json's for the notes and the docs.
 const typeStyles = brand.type.groups.flatMap((group) =>
-  group.styles.map((style) => ({ ...style, family: group.family, addition: typeAdditions.get(style.name) })),
+  group.styles.map((style) => {
+    const addition = typeAdditions.get(style.name);
+    if (addition?.fontSize && addition.steps) fail(`type addition "${style.name}" sets both fontSize and steps; use steps.`);
+    if (addition?.fontSize) pxNumber(addition.fontSize);
+    return {
+      ...style,
+      fontSize: addition?.fontSize ?? style.fontSize,
+      brandFontSize: style.fontSize,
+      family: group.family,
+      addition,
+    };
+  }),
 );
 for (const name of typeAdditions.keys()) {
   if (!typeStyles.some((style) => style.name === name)) fail(`type addition "${name}" names no style in tokens.json.`);
@@ -320,7 +333,9 @@ for (const style of typeStyles) {
       console.warn(`build-tokens: ${style.name} steps neither start nor end at tokens.json's ${style.fontSize}.`);
     }
   }
-  const additionNote = !add?.steps
+  const additionNote = add?.fontSize
+    ? ` /* APPROVED: replaces tokens.json's ${style.brandFontSize} */`
+    : !add?.steps
     ? ''
     : add.steps.at(-1).fontSize === style.fontSize
       ? ' /* APPROVED: responsive steps, tokens.json size applies from the widest step */'
@@ -544,7 +559,7 @@ const typeDocs = brand.type.groups.flatMap((group) =>
       name: style.name,
       group: group.name,
       family: group.family,
-      fontSize: style.fontSize,
+      fontSize: add?.fontSize ?? style.fontSize,
       lineHeight: style.lineHeight,
       fontWeight: style.fontWeight,
       letterSpacing: style.letterSpacing,
@@ -556,6 +571,7 @@ const typeDocs = brand.type.groups.flatMap((group) =>
             change: add.change,
             reason: add.reason,
             steps: add.steps?.map((step) => ({ minWidth: step.minWidth ? pxNumber(step.minWidth) : 0, fontSize: step.fontSize })),
+            wasFontSize: add.fontSize ? style.fontSize : undefined,
             fontVariationSettings: add.fontVariationSettings,
             fontVariantNumeric: add.fontVariantNumeric,
             textTransform: add.textTransform,
@@ -656,6 +672,8 @@ export interface TypeDoc {
     change?: string;
     reason: string;
     steps?: readonly { minWidth: number; fontSize: string }[];
+    /** tokens.json's size, where an approved addition replaces it. */
+    wasFontSize?: string;
     fontVariationSettings?: string;
     fontVariantNumeric?: string;
     textTransform?: string;

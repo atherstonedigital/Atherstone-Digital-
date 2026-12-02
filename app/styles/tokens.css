@@ -156,7 +156,7 @@
   --heading-2-font-size: 22px;
   --heading-2-line-height: 1.3;
   --heading-2-font-weight: 600;
-  --eyebrow-font-size: 12px;
+  --eyebrow-font-size: 14px; /* APPROVED: replaces tokens.json's 12px */
   --eyebrow-line-height: 1.2;
   --eyebrow-font-weight: 600;
   --eyebrow-letter-spacing: 0.08em;

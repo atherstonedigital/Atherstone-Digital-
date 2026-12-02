@@ -54,8 +54,12 @@ export default function EcommerceDirectorPage() {
         <TextBlock section={page.notIncluded} headingId="not-included-heading" id="what-you-dont-get" />
         <section aria-labelledby="pricing-heading" id="pricing" className="min-w-0">
           <SectionHeading heading={page.pricing.heading} headingId="pricing-heading" />
-          <div className="rounded-radius-0 border border-rule bg-paper-raised p-space-4 min-[900px]:max-w-[calc(50%_-_var(--space-6)/2)]">
-            <Paragraphs paragraphs={page.pricing.paragraphs} />
+          {/* The panel rises into place as one block (Phase 3, item 3), so its paragraphs carry no mark of their own. */}
+          <div
+            data-reveal=""
+            className="rounded-radius-0 border border-rule bg-paper-raised p-space-4 min-[900px]:max-w-[calc(50%_-_var(--space-6)/2)]"
+          >
+            <Paragraphs paragraphs={page.pricing.paragraphs} reveal={false} />
           </div>
         </section>
       </Screen>
@@ -69,7 +73,10 @@ export default function EcommerceDirectorPage() {
           <div className="grid grid-cols-1 gap-x-gutter gap-y-space-8 min-[720px]:grid-cols-2">
             {[page.fit.good, page.fit.notFit].map((list) => (
               <div key={list.label} className="min-w-0">
-                <h3 className="heading-2 mb-space-3">{list.label}</h3>
+                {/* The label rises with its list (Phase 3, item 3); DashList marks itself. */}
+                <h3 data-reveal="" className="heading-2 mb-space-3">
+                  {list.label}
+                </h3>
                 <DashList items={list.items} />
               </div>
             ))}

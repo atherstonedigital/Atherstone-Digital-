@@ -8,10 +8,12 @@ import { cn } from '@/lib/utils';
 // action a page region wants, secondary for the alternative beside it, and the text link. shadcn's own look never
 // shows: no ring utilities, no outline-none, no pointer-events-none on disabled.
 //
-// Every form presses to 0.98 over 80ms on pointer-down and returns on release (:active), so the press is felt before
-// anything navigates (brand book: respond on press). It is a CSS transition on transform, so a release part-way
+// Every form presses to 0.97 over 120ms on cubic-bezier(0.23, 1, 0.32, 1) on pointer-down and returns on release
+// (:active), so the press is felt before anything navigates (brand book: respond on press; Phase 3, item 7 of Dan's
+// brief, 2 Dec 2026, which took it from 0.98 over 80ms). It is a CSS transition on transform, so a release part-way
 // reverses it from wherever it is: the press is cancellable and nothing queues. iOS Safari only fires :active when the
-// document has a touchstart listener; the site shell adds one (components/site/PressFeedback.tsx).
+// document has a touchstart listener; the site shell adds one (components/site/PressFeedback.tsx). The 120ms and the
+// easing are --motion-press-duration and --motion-ease-out (app/globals.css, Phase 3 motion).
 //
 // Reduced motion (Phase 2.5 step 5: "removing the lift and the scale, keeping the border and underline changes"):
 // no transitions and no scale. The press then shows as the deeper tone each form already takes on press: green-700
@@ -19,13 +21,14 @@ import { cn } from '@/lib/utils';
 //
 // Phase 2.7, step 8 (the owner's brief: hover is one thing, not three): the text link stays green-700 with its 1px
 // underline 3px below; on hover (and on press) the underline turns brass-600 over 150ms. Nothing moves on hover; the
-// 0.98 press is not hover and stays.
+// press is not hover and stays.
 const buttonVariants = cva(
   [
     'button inline-flex cursor-pointer items-center justify-center gap-space-2 whitespace-nowrap border border-transparent no-underline',
-    // Colour and border answer in 150ms; the press answers in 80ms. Transform and colour only, never layout.
-    '[transition:background-color_var(--duration-colour)_ease-out,border-color_var(--duration-colour)_ease-out,transform_var(--duration-press)_ease-out]',
-    'motion-safe:active:scale-[0.98]',
+    // Colour and border answer in 150ms; the press answers in 120ms (Phase 3, item 7). Transform and colour only,
+    // never layout.
+    '[transition:background-color_var(--duration-colour)_ease-out,border-color_var(--duration-colour)_ease-out,transform_var(--motion-press-duration)_var(--motion-ease-out)]',
+    'motion-safe:active:scale-[0.97]',
     // The brand focus ring, set here as well as globally so the button keeps it wherever it is placed.
     'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
     // Disabled: 40% opacity, cursor default, no press. aria-disabled is the form's "Sending" state: the button keeps
@@ -52,7 +55,7 @@ const buttonVariants = cva(
         // step 8). The text colour never changes.
         link: [
           'border-0 bg-transparent font-medium text-green-700 underline decoration-1 underline-offset-[3px] hover:decoration-brass-600 active:decoration-brass-600',
-          '[transition:text-decoration-color_var(--duration-colour)_ease-out,transform_var(--duration-press)_ease-out]',
+          '[transition:text-decoration-color_var(--duration-colour)_ease-out,transform_var(--motion-press-duration)_var(--motion-ease-out)]',
           'disabled:decoration-current aria-disabled:decoration-current',
         ],
       },

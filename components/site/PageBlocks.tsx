@@ -23,6 +23,11 @@ import { cn } from '@/lib/utils';
 // two-column ledger table, and a FAQ that may be partly unwritten. Folded at the Phase 3 integrate step from the offer
 // pages' parts (OfferHeader, Paragraphs, TextBlock, DashList, LedgerTable) and the sector pages' parts (PageHeader,
 // ListBlock, FaqBlock), class for class.
+//
+// Phase 3, item 3 (Dan's brief, 2 Dec 2026): below the page head, the blocks rise into place once as they enter the
+// viewport (the contract in components/site/RevealObserver.tsx). Paragraphs, DashList and LedgerTable carry data-reveal
+// themselves, so every page that uses them reveals them, as SectionHeading reveals its heading; the page headers never
+// do. A list's intro line reveals with ListBlock.
 
 // ------------------------------------------------------------------ page headers
 
@@ -119,10 +124,17 @@ export function PageHeader({ h1, headingId, eyebrow, above, intro, actions }: Pa
  * column of text (stacked, not a grid), so in a split it reads as words to the gate's edge checks, which hold a grid to a
  * box's column lines.
  */
-export function Paragraphs({ paragraphs }: { paragraphs: TextSection['paragraphs'] }) {
+export function Paragraphs({
+  paragraphs,
+  reveal = true,
+}: {
+  paragraphs: TextSection['paragraphs'];
+  /** Rise into place on entering the viewport (Phase 3, item 3). Off inside a block that reveals whole. */
+  reveal?: boolean;
+}) {
   if (isStub(paragraphs)) return <Stub />;
   return (
-    <div className="space-y-space-4">
+    <div data-reveal={reveal ? '' : undefined} className="space-y-space-4">
       {paragraphs.map((paragraph) => (
         <p key={paragraph} className="body max-w-measure">
           {paragraph}
@@ -151,10 +163,10 @@ export function TextBlock({ section, headingId, eyebrow, className, children, ..
   );
 }
 
-/** A list in body with the brand's dash bullets (the list-dash class in app/globals.css). */
+/** A list in body with the brand's dash bullets (the list-dash class in app/globals.css). It reveals as one block. */
 export function DashList({ items, className }: { items: string[]; className?: string }) {
   return (
-    <ul className={cn('list-dash body max-w-measure', className)}>
+    <ul data-reveal="" className={cn('list-dash body max-w-measure', className)}>
       {items.map((item) => (
         <li key={item}>{item}</li>
       ))}
@@ -174,7 +186,11 @@ export function ListBlock({ section, headingId, id, eyebrow }: BlockProps & { se
   return (
     <section aria-labelledby={headingId} id={id} className="min-w-0">
       <SectionHeading eyebrow={eyebrow} heading={heading} headingId={headingId} />
-      {intro ? <p className="body mb-space-4 max-w-measure">{intro}</p> : null}
+      {intro ? (
+        <p data-reveal="" className="body mb-space-4 max-w-measure">
+          {intro}
+        </p>
+      ) : null}
       {isStub(items) ? <Stub /> : <DashList items={items} />}
     </section>
   );
@@ -195,7 +211,11 @@ export function ListBlock({ section, headingId, id, eyebrow }: BlockProps & { se
 export function LedgerTable({ table, className }: { table: TableSection; className?: string }) {
   const [areaHead, detailHead] = table.columns;
   return (
-    <table role="table" className={cn('block w-full min-[720px]:table min-[720px]:table-fixed min-[720px]:border-collapse', className)}>
+    <table
+      role="table"
+      data-reveal=""
+      className={cn('block w-full min-[720px]:table min-[720px]:table-fixed min-[720px]:border-collapse', className)}
+    >
       <caption className="sr-only">{table.caption}</caption>
       <colgroup className="hidden min-[720px]:table-column-group">
         <col className="w-1/2" />

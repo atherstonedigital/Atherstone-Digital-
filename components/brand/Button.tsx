@@ -78,9 +78,16 @@ export const textLinkVariants = cva(
         // measures 3.77:1, and the focus ring takes focus-on-highlight, which clears 3:1 on brass-300.
         highlight: 'text-link-on-highlight focus-visible:outline-focus-on-highlight',
       },
-      /** A 44px-tall hit area drawn by ::after, for a standalone link in small type; the line spacing is unchanged. */
+      /**
+       * A 44px hit area drawn by ::after, for a standalone link in small type; the line spacing is unchanged. It is the
+       * link's width, and at least 44px wide, centred on the link, so a short link ("Home" in the breadcrumbs, 39px)
+       * is a 44 by 44 target too (Phase 3, item 13).
+       */
       hitArea: {
-        true: 'relative after:absolute after:inset-x-0 after:top-1/2 after:h-touch-target after:-translate-y-1/2',
+        true: [
+          'relative after:absolute after:left-1/2 after:top-1/2 after:h-touch-target after:w-full after:min-w-touch-target',
+          'after:-translate-x-1/2 after:-translate-y-1/2',
+        ],
         false: '',
       },
     },
@@ -129,7 +136,8 @@ export interface ForwardLinkProps extends Omit<TextLinkProps, 'href' | 'external
 /**
  * A forward link: a TextLink ending in the lucide ArrowRight at 20px and stroke 1.5, which "ends a forward link" (Icons
  * README: 'Read more', 'All results', 'The full comparison'). The arrow stays still: the underline turning brass-600 is the
- * hover answer (Phase 2.7, step 8), because the brand animates colour and press, and nothing else.
+ * hover answer (Phase 2.7, step 8). Dan's Phase 3 brief (item 6) moves one arrow only, the offer card's "Read more"
+ * (components/brand/OfferCard.tsx); a forward link standing alone keeps its arrow still.
  */
 export const ForwardLink = React.forwardRef<HTMLAnchorElement, ForwardLinkProps>(
   ({ link, layout = 'block', className, ...props }, ref) => {

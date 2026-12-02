@@ -181,6 +181,8 @@ export default function CaseStudyPage({ params }: Params) {
           quote={testimonial.quote}
           name={testimonial.name}
           business={testimonial.business}
+          // The quote rises into place as it enters the viewport (Phase 3, item 3).
+          data-reveal=""
           className={cn(
             'self-start min-[900px]:col-span-6 min-[900px]:col-start-7 min-[900px]:row-start-1',
             quoteRows[storyCount],
@@ -197,7 +199,12 @@ export default function CaseStudyPage({ params }: Params) {
       <section aria-labelledby="fits-heading" className="min-w-0 min-[900px]:col-span-6">
         <SectionHeading eyebrow={fitsCopy.eyebrow} heading={fitsCopy.heading} headingId="fits-heading" />
         <div className="grid grid-cols-1 gap-space-6">
-          {offer ? <OfferCard offer={offer} headingLevel="h3" /> : <p className="body max-w-measure">{STUB_LABEL}</p>}
+          {/* The offer card rises into place as it enters the viewport (Phase 3, item 3); SectorTiles marks its own row. */}
+          {offer ? (
+            <OfferCard offer={offer} headingLevel="h3" data-reveal="" />
+          ) : (
+            <p className="body max-w-measure">{STUB_LABEL}</p>
+          )}
           {sector ? (
             <SectorTiles
               content={{ sectors: [{ ...sector, tileLine: sectorTileLines[sector.slug] }] }}

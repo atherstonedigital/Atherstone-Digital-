@@ -55,7 +55,9 @@ export function FAQ({
       ) : null}
       {/* Several answers can be open at once, so a reader can compare them. The SectionHeading's hairline is the
           first question's top rule; without a heading, the list draws its own. */}
+      {/* The questions rise into place in turn, 50ms apart, as the list enters the viewport (Phase 3, item 3). */}
       <Accordion
+        data-reveal-stagger=""
         type="multiple"
         defaultValue={defaultOpen.map((index) => values[index]).filter(Boolean)}
         className={cn(!showHeading && 'border-t border-rule')}

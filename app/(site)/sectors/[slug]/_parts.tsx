@@ -38,11 +38,8 @@ export function OffersBlock({ headingId, id }: BlockProps) {
   return (
     <section aria-labelledby={headingId} id={id} className="min-w-0">
       <SectionHeading heading={offers.heading} headingId={headingId} />
-      <ul
-        className={cn(
-          'grid grid-cols-1 gap-space-6 min-[900px]:grid-cols-3',
-        )}
-      >
+      {/* A card row: the cards rise into place in turn, 50ms apart, as they enter the viewport (Phase 3, item 3). */}
+      <ul data-reveal-stagger="" className="grid grid-cols-1 gap-space-6 min-[900px]:grid-cols-3">
         {offers.offers.map((offer) => (
           <OfferCard key={offer.id} as="li" offer={offer} />
         ))}
@@ -91,7 +88,10 @@ export function ProofBlock({
   const { heading, cards } = section;
   const beside = photo && !isStub(cards) && cards.length === 1 ? photo : undefined;
   const list = isStub(cards) ? null : (
+    // The cards rise into place in turn as they enter the viewport (Phase 3, item 3); the photograph beside them rises
+    // as one block.
     <ul
+      data-reveal-stagger=""
       className={cn(
         'grid grid-cols-1 gap-space-6',
         beside ? 'min-[720px]:col-span-7' : 'min-[900px]:grid-cols-2 min-[900px]:gap-x-space-6',
@@ -147,12 +147,17 @@ export function ProofBlock({
         // The list is one grid item, so its single card stretches to the photograph's height.
         <div className="grid grid-cols-1 gap-space-6 min-[720px]:grid-cols-12">
           {list}
-          <Photograph photo={beside} sizes={fiveColumnSizes} className="min-[720px]:col-span-5 min-[720px]:col-start-8" />
+          <Photograph
+            photo={beside}
+            sizes={fiveColumnSizes}
+            data-reveal=""
+            className="min-[720px]:col-span-5 min-[720px]:col-start-8"
+          />
         </div>
       ) : (
         list
       )}
-      <ForwardLink link={proofSection.link} className="mt-space-4" />
+      <ForwardLink data-reveal="" link={proofSection.link} className="mt-space-4" />
     </section>
   );
 }

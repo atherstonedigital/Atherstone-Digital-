@@ -32,11 +32,20 @@ import { cn } from '@/lib/utils';
 //
 // Phase 2.7, step 1 (the owner's brief: the revenue chart moves into the homepage hero): two options for a chart set as
 // a page's object rather than under a heading. titleHidden keeps the title as the figure's accessible name but takes it
-// off the screen, since the hero drops it and keeps the source line. barsInsetClassName pads the box the bars are drawn
-// in (vertical bars only) while the gridlines run on to its edge, so a chart that bleeds to the viewport's edge carries
-// its hairlines off the page and keeps its last bar and value label clear of the screen's edge. plotHeightLg (Phase 2.7
-// review) gives the plot a second height from 1024px, so the hero's chart stands as tall as the copy beside it: its
-// zero line level with the foot of the buttons and its source line on the fact line.
+// off the screen, since the hero drops it and keeps the source line. plotHeightLg (Phase 2.7 review) gives the plot a
+// second height from 1024px, so the hero's chart stands as tall as the copy beside it: its zero line level with the
+// foot of the buttons and its source line on the fact line. Phase 2.7's barsInsetClassName (the bars stopping a gutter
+// short of a chart that bled to the viewport's edge) went with the bleed: Phase 3 (item 8) contains the hero's chart in
+// its grid columns, so its gridlines and bars end on the container's right line.
+//
+// Phase 3, item 2 (Dan's brief, 2 Dec 2026): in the homepage hero the vertical bars grow from the zero line as the copy
+// enters. Each rect carries data-chart-bar and its index as --bar-i, each printed value data-chart-value; the CSS in
+// app/globals.css (Phase 3 motion) runs scaleY from 0 from the foot of each bar's own box (transform-box fill-box),
+// 500ms each, 25ms apart from 120ms, each value fading in over 250ms from 300ms into its bar (by then at 99% of its
+// height on the strong ease out), so the last bar (Oct 26) and its £48.8k finish last. It keys on the hero's data-enter, so a chart anywhere else stands still, and it sits inside
+// prefers-reduced-motion: no-preference. Transform and opacity only: the svg keeps its role, title and desc, so the
+// figure's accessible name never changes. The chart stays a server component: no JavaScript ships for it. Every label
+// is set in small, 14px (Phase 3, item 13).
 
 export interface ChartPoint {
   /** The category: a month, a store, an option. */
@@ -107,11 +116,6 @@ export interface BarChartProps extends ChartBaseProps {
    * line; a label an early bar would cover is left out (the zero line, ink-muted, needs none).
    */
   axis?: 'outside' | 'inline';
-  /**
-   * Vertical bars only: classes for the box the bars are drawn in (a right padding, as 'min-[1024px]:pr-gutter'). The
-   * gridlines run on through the padding to the chart's edge; the bars, values and labels stop at the padding.
-   */
-  barsInsetClassName?: string;
   /** The widths the plot takes at each viewport band, for thinning the category labels: container (the default) or hero. */
   plotBands?: ChartPlotBands;
   /**
@@ -338,8 +342,8 @@ function Gridlines({ ticks, y, floor }: { ticks: number[]; y: (v: number) => num
 /**
  * The plot each width band can count on, in pixels. container (the default), a chart across the container less the
  * y-axis: 320 to 719, 720 to 1199, and 1200 up. hero, the homepage hero's chart (Phase 2.7, step 1): across the
- * container to 1023, then on five of twelve columns, which is 393px at 1024 once the bleed and the bars' inset cancel
- * out. A band's labels must fit side by side in it at labelWidth's generous estimate; the phone's 264 is 244px at 320
+ * container to 1023, then on five of twelve columns, which is 393px at 1024 (486px from 1200), inside the container
+ * since Phase 3 (item 8). A band's labels must fit side by side in it at labelWidth's generous estimate; the phone's 264 is 244px at 320
  * wide, where four month labels of about 44px still stand 17px apart.
  */
 const PLOT_WIDTHS = {
@@ -375,6 +379,14 @@ function labelClass(index: number, labels: string[], emphasis = false, bands: Ch
 
 // ------------------------------------------------------------------ bar charts
 
+/**
+ * A bar's place in the order the hero's bars grow in (Phase 3, item 2): its index as --bar-i, which app/globals.css
+ * turns into a 25ms step. Only a hero that enters animates; anywhere else the property is unused.
+ */
+function barOrder(index: number) {
+  return { '--bar-i': index } as React.CSSProperties;
+}
+
 function VerticalBars({ props, ids }: { props: BarChartProps; ids: { title: string; desc: string } }) {
   const { data, format, tone = 'brass', plotHeight = 176 } = props;
   const valuesMode = props.values ?? (data.length <= 8 ? 'all' : 'emphasis');
@@ -391,7 +403,6 @@ function VerticalBars({ props, ids }: { props: BarChartProps; ids: { title: stri
     edgeHeld && index === 0 ? 'start' : edgeHeld && index === data.length - 1 ? 'end' : 'middle';
 
   const inline = props.axis === 'inline';
-  const inset = props.barsInsetClassName;
 
   const bars = (
     <svg
@@ -403,7 +414,7 @@ function VerticalBars({ props, ids }: { props: BarChartProps; ids: { title: stri
     >
       <title id={ids.title}>{props.title}</title>
       <desc id={ids.desc}>{props.description ?? describe('Bar chart', data.map((d) => d.label))}</desc>
-      {inset ? null : <Gridlines ticks={scale.ticks} y={y} floor={scale.min} />}
+      <Gridlines ticks={scale.ticks} y={y} floor={scale.min} />
       {inline ? <InlineTicks ticks={scale.ticks} y={y} data={data} format={format} /> : null}
       {data.map((point, index) => {
         const top = y(point.value);
@@ -417,12 +428,18 @@ function VerticalBars({ props, ids }: { props: BarChartProps; ids: { title: stri
               width={pct(barWidth)}
               height={Math.max(y(0) - top, 0)}
               className={point.emphasis ? toneFill[tone] : 'fill-ink-muted opacity-70'}
+              // In the homepage hero the bar grows from the zero line, in month order (Phase 3, item 2).
+              data-chart-bar=""
+              style={barOrder(index)}
             />
             {printed ? (
               <text
                 x={pct(labelX(index, x))}
                 y={top - 8}
                 textAnchor={labelAnchor(index)}
+                // In the hero the value fades in as its bar comes to rest (Phase 3, item 2).
+                data-chart-value=""
+                style={barOrder(index)}
                 className={cn(
                   'small fill-ink',
                   point.emphasis && 'font-semibold',
@@ -450,23 +467,7 @@ function VerticalBars({ props, ids }: { props: BarChartProps; ids: { title: stri
   return (
     <div className="flex min-w-0">
       {inline ? null : <YAxis ticks={scale.ticks} y={y} height={height} format={format} />}
-      {inset ? (
-        // The gridlines in their own layer under the bars, across the whole box, padding included.
-        <div className={cn('relative flex min-w-0 flex-1', inset)}>
-          <svg
-            aria-hidden="true"
-            focusable="false"
-            width="100%"
-            height={height}
-            className="pointer-events-none absolute inset-0 block overflow-visible"
-          >
-            <Gridlines ticks={scale.ticks} y={y} floor={scale.min} />
-          </svg>
-          {bars}
-        </div>
-      ) : (
-        bars
-      )}
+      {bars}
     </div>
   );
 }
